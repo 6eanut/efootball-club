@@ -539,48 +539,106 @@ describe('球员球荒', () => {
       fixture(7, 7, '甲队', '乙队', 0, 1),
     ];
     const items = computeNews({ config, matches, leaders });
-    const ids = items.map((entry) => entry.id);
-    expect(ids).toContain('player-goal-drought:甲队:张三');
     const drought = items.find((entry) => entry.id === 'player-goal-drought:甲队:张三');
-    expect(drought.title).toBe('张三 陷入进球荒');
+    expect(drought).toBeTruthy();
+    expect(drought.title).toBe('张三 已 4 场不进球');
+    expect(drought.detail).toContain('赛季 5 球在手');
     expect(drought.detail).toContain('此前连续 3 场破门');
-    expect(drought.detail).toContain('4 场哑火');
+    expect(drought.detail).toContain('4 场没开张');
     expect(drought.category).toBe('player');
   });
 
-  it('stays quiet for a defender or a low-output player', () => {
+  it('stays quiet for a bench spark and a non-scoring midfielder', () => {
+    // 替补只进了 3 球就哑火、中场整季只送过 1 次助攻：数据不够格，都不该被写成球荒。
     const matches = [
-      // 后卫全程零贡献：不该被报球荒。
-      fixture(1, 1, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '后卫', count: 0 }] }),
-      // 赵六整季只进过 1 球，之后哑火：数据不够好，也不报。
-      fixture(2, 2, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '赵六', count: 1 }] }),
-      fixture(3, 3, '甲队', '乙队', 0, 1),
-      fixture(4, 4, '甲队', '乙队', 0, 1),
-      fixture(5, 5, '甲队', '乙队', 0, 1),
-      fixture(6, 6, '甲队', '乙队', 0, 1),
+      fixture(1, 1, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '替补', count: 1 }] }),
+      fixture(2, 2, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '替补', count: 1 }] }),
+      fixture(3, 3, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '替补', count: 1 }] }),
+      fixture(4, 4, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }], homeAssists: [{ name: '中场', count: 1 }] }),
+      fixture(5, 5, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
+      fixture(6, 6, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
+      fixture(7, 7, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
     ];
     const ids = computeNews({ config, matches, leaders }).map((entry) => entry.id);
-    expect(ids).not.toContain('player-goal-drought:甲队:后卫');
-    expect(ids).not.toContain('player-goal-drought:甲队:赵六');
+    expect(ids).not.toContain('player-goal-drought:甲队:替补');
+    expect(ids).not.toContain('player-goal-drought:甲队:中场');
   });
 
-  it('reports an involvement drought for a playmaker', () => {
-    // 王五连续 5 场参与进球，之后 4 场彻底插不上手。
-    const rounds = [1, 2, 3, 4, 5];
+  it('does not cry drought over a short blip for a genuine scorer', () => {
+    // 赛季 6 球的射手，只哑火 3 场——还没到值得写新闻的程度。
     const matches = [
-      ...rounds.map((n) => fixture(n, n, '甲队', '乙队', 1, 0, {
-        homeScorers: [{ name: '队友', count: 1 }],
-        homeAssists: [{ name: '王五', count: 1 }],
-      })),
-      fixture(6, 6, '甲队', '乙队', 0, 1),
-      fixture(7, 7, '甲队', '乙队', 0, 1),
-      fixture(8, 8, '甲队', '乙队', 0, 1),
-      fixture(9, 9, '甲队', '乙队', 0, 1),
+      fixture(1, 1, '甲队', '乙队', 2, 0, { homeScorers: [{ name: '张三', count: 2 }] }),
+      fixture(2, 2, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '张三', count: 1 }] }),
+      fixture(3, 3, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '张三', count: 1 }] }),
+      fixture(4, 4, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '张三', count: 1 }] }),
+      fixture(5, 5, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '张三', count: 1 }] }),
+      fixture(6, 6, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
+      fixture(7, 7, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
+      fixture(8, 8, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '其他人', count: 1 }] }),
+    ];
+    const ids = computeNews({ config, matches, leaders }).map((entry) => entry.id);
+    expect(ids).not.toContain('player-goal-drought:甲队:张三');
+  });
+
+  it('reports an involvement drought for a real playmaker', () => {
+    // 王五前 5 场场场都有助攻（共 8 次），之后 4 场彻底插不上手。
+    const g = (n, h, a, sc, as) => fixture(n, n, '甲队', '乙队', h, a, { homeScorers: sc, homeAssists: as });
+    const matches = [
+      g(1, 2, 1, [{ name: '队友A', count: 1 }, { name: '搭档', count: 1 }], [{ name: '王五', count: 2 }]),
+      g(2, 1, 1, [{ name: '队友A', count: 1 }], [{ name: '王五', count: 1 }]),
+      g(3, 2, 1, [{ name: '搭档', count: 1 }, { name: '队友B', count: 1 }], [{ name: '王五', count: 2 }]),
+      g(4, 1, 2, [{ name: '队友A', count: 1 }], [{ name: '王五', count: 1 }]),
+      g(5, 2, 2, [{ name: '搭档', count: 1 }, { name: '队友B', count: 1 }], [{ name: '王五', count: 2 }]),
+      g(6, 0, 2, [], []),
+      g(7, 1, 0, [{ name: '队友B', count: 1 }], [{ name: '其他人', count: 1 }]),
+      g(8, 0, 1, [], []),
+      g(9, 1, 1, [{ name: '搭档', count: 1 }], [{ name: '其他人', count: 1 }]),
     ];
     const items = computeNews({ config, matches, leaders });
     const drought = items.find((entry) => entry.id === 'player-involvement-drought:甲队:王五');
     expect(drought).toBeTruthy();
-    expect(drought.title).toBe('王五 陷入参与进球荒');
-    expect(drought.detail).toContain('近 4 场断了');
+    expect(drought.title).toBe('王五 已 4 场没参与进球');
+    expect(drought.detail).toContain('本赛季已 8 次直接制造进球');
+    expect(drought.detail).toContain('近 4 场却彻底隐身');
+  });
+
+  it('does not report an involvement drought for a light contributor', () => {
+    // 一个赛季只参与过 3 球的球员断了，同样不算新闻。
+    const matches = [
+      fixture(1, 1, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '队友', count: 1 }], homeAssists: [{ name: '王五', count: 1 }] }),
+      fixture(2, 2, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '队友', count: 1 }], homeAssists: [{ name: '王五', count: 1 }] }),
+      fixture(3, 3, '甲队', '乙队', 1, 0, { homeScorers: [{ name: '队友', count: 1 }], homeAssists: [{ name: '王五', count: 1 }] }),
+      fixture(4, 4, '甲队', '乙队', 0, 1),
+      fixture(5, 5, '甲队', '乙队', 0, 1),
+      fixture(6, 6, '甲队', '乙队', 0, 1),
+      fixture(7, 7, '甲队', '乙队', 0, 1),
+    ];
+    const ids = computeNews({ config, matches, leaders }).map((entry) => entry.id);
+    expect(ids).not.toContain('player-involvement-drought:甲队:王五');
+  });
+});
+
+describe('球员火热状态的说法', () => {
+  it('prefers 「独造」 when a scoring streak also comes with plenty of assists', () => {
+    // 哈兰德式：连续 3 场破门（共 4 球），同时每场都有助攻——「独造」比「连续进球」更有含金量。
+    const matches = [1, 2, 3].map((n) => fixture(n, n, '甲队', '乙队', 2, 0, {
+      homeScorers: [{ name: '哈兰德', count: 1 }, { name: '搭档', count: 1 }],
+      homeAssists: [{ name: '哈兰德', count: 1 }],
+    }));
+    const items = computeNews({ config, matches, leaders });
+    const streak = items.find((entry) => entry.id === 'player-scoring-streak:甲队:哈兰德');
+    expect(streak).toBeTruthy();
+    expect(streak.title).toContain('连续 3 场参与进球，独造');
+    expect(streak.detail).toContain('助攻');
+  });
+
+  it('sticks to plain 连续进球 when there are no assists to boast about', () => {
+    const matches = [1, 2, 3].map((n) => fixture(n, n, '甲队', '乙队', 1, 0, {
+      homeScorers: [{ name: '纯前锋', count: 1 }],
+    }));
+    const items = computeNews({ config, matches, leaders });
+    const streak = items.find((entry) => entry.id === 'player-scoring-streak:甲队:纯前锋');
+    expect(streak).toBeTruthy();
+    expect(streak.title).toBe('纯前锋 连续 3 场进球');
   });
 });

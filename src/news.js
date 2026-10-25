@@ -9,6 +9,7 @@
 // 免得太久以前的旧事一直挂在「新闻」里。
 
 import { computePlayerStats } from './leaders.js';
+import { rankTeams } from './standings.js';
 
 export const TIER_ORDER = Object.freeze(['legend', 'epic', 'rare', 'common']);
 
@@ -159,6 +160,50 @@ function droughtAndPriorRun(list, predicate) {
   return { drought, priorRun };
 }
 
+// 一个球员算不算「靠进球吃饭」的人：总进球够多、且在不止一场里破过门。
+// 用来挡住「只进了三个球的替补」和「压根不进球的后卫 / 中场」——他们的球荒不成新闻。
+function isProvenScorer({ totalGoals, scoringGames }) {
+  return totalGoals >= 5 && scoringGames >= 3;
+}
+
+// 一个球员算不算「真正的组织核心」：进球+助攻的总产量够高、且在不少场次里都插得上手。
+function isCoreCreator({ totalContrib, contribGames }) {
+  return totalContrib >= 8 && contribGames >= 5;
+}
+
+// 到某一轮为止的联赛名次快照（给「连胜 / 不败」这类简述配点背景）。
+// 只拿截至该轮的比赛重排一次，避免把「后来居上」这样的判断建在未发生的数据上。
+function rankSnapshot(config, played, uptoRound) {
+  if (!config || teamsOf(config).length === 0) return new Map();
+  const upto = played.filter((match) => roundOf(match) <= uptoRound);
+  if (upto.length === 0) return new Map();
+  return new Map(rankTeams(config, upto).map((row) => [row.team, row.rank]));
+}
+
+// 名次 → 一句不带数字的处境描述，让战报读起来有人味。
+function positionBlurb(rank, totalTeams) {
+  if (!Number.isFinite(rank)) return '';
+  if (rank === 1) return '高居榜首';
+  if (rank <= 3) return '稳居争冠集团';
+  if (rank * 2 <= totalTeams) return '位列中上游';
+  if (rank * 2 <= totalTeams + 2) return '徘徊中游';
+  return '身处下游';
+}
+
+// 把「处境描述」和「后半句」缝起来；没有处境就只用后半句，免得开头多一个逗号。
+function withBlurb(blurb, tail) {
+  return blurb ? `${blurb}，${tail}` : tail;
+}
+
+// 连胜 / 不败这类「往上走」的描述：结合当前名次和这段状态带来多少攀升，写得更带劲。
+function risingBlurb(rank, climbed, totalTeams) {
+  if (rank === 1) return '一路高歌，榜首越坐越稳';
+  if (rank <= 3) return '气势如虹，正朝冠军发起冲击';
+  if (climbed >= 3) return `后来居上，一路攀升到第 ${rank}`;
+  const where = positionBlurb(rank, totalTeams);
+  return where ? `${where}，状态正热` : '状态正热，谁来都挡不住';
+}
+
 // 连续场次 → 稀有度：thresholds 给了 rare/epic/legend 的下限。
 function tierForStreak(value, { rare = 3, epic = 4, legend = 5 } = {}) {
   if (value >= legend) return 'legend';
@@ -221,27 +266,49 @@ function playerItems(played, config, leaders) {
       const gameCounts = teamMatches.map((match) => contributionFor(match, team, playerName));
       const mine = [];
 
-      // 1) 连续进球
+      // 1) 火热状态：把「连续进球」和「连续参与进球」摆在一起比，哪种说法更有含金量就用哪种。
+      //    连场破门固然猛，但要是一路助攻同样刷得飞起，「连续 N 场独造 M 球」才是更值得写的故事。
       const scoringStreak = trailingStreak(gameCounts, (game) => game.goals > 0);
+      const involvementStreak = trailingStreak(gameCounts, (game) => game.involved);
       if (scoringStreak >= 2) {
-        const goalsInStreak = gameCounts.slice(-scoringStreak).reduce((sum, game) => sum + game.goals, 0);
-        mine.push(item({
-          id: `player-scoring-streak:${team}:${playerName}`,
-          category: 'player',
-          icon: '🔥',
-          tier: tierForStreak(scoringStreak, { rare: 3, epic: 4, legend: 5 }),
-          title: `${playerName} 连续 ${scoringStreak} 场进球`,
-          detail: `${team} · 这 ${scoringStreak} 场共打进 ${goalsInStreak} 球`,
-          metric: scoringStreak,
-          teams: [team],
-          round,
-        }));
+        const span = gameCounts.slice(-scoringStreak);
+        const goalsInStreak = span.reduce((sum, game) => sum + game.goals, 0);
+        const assistsInStreak = span.reduce((sum, game) => sum + game.assists, 0);
+        const contributions = goalsInStreak + assistsInStreak;
+        // 助攻要是够分量，就改说「独造」；否则还是老老实实说连续进球。
+        if (assistsInStreak >= 2 && contributions >= goalsInStreak + 2) {
+          mine.push(item({
+            id: `player-scoring-streak:${team}:${playerName}`,
+            category: 'player',
+            icon: '🔥',
+            tier: tierForStreak(scoringStreak, { rare: 3, epic: 4, legend: 5 }),
+            title: `${playerName} 连续 ${scoringStreak} 场参与进球，独造 ${contributions} 球`,
+            detail: `${team} · ${goalsInStreak} 球 ${assistsInStreak} 助攻，进球助攻一把抓`,
+            metric: contributions,
+            teams: [team],
+            round,
+          }));
+        } else {
+          mine.push(item({
+            id: `player-scoring-streak:${team}:${playerName}`,
+            category: 'player',
+            icon: '🔥',
+            tier: tierForStreak(scoringStreak, { rare: 3, epic: 4, legend: 5 }),
+            title: `${playerName} 连续 ${scoringStreak} 场进球`,
+            detail: `${team} · 这 ${scoringStreak} 场打进 ${goalsInStreak} 球，脚感烫得发烫`,
+            metric: scoringStreak,
+            teams: [team],
+            round,
+          }));
+        }
       }
 
       // 2) 最近几场火力
       const window = Math.min(3, teamMatches.length);
       if (window >= 3) {
-        const recentGoals = gameCounts.slice(-window).reduce((sum, game) => sum + game.goals, 0);
+        const recent = gameCounts.slice(-window);
+        const recentGoals = recent.reduce((sum, game) => sum + game.goals, 0);
+        const recentAssists = recent.reduce((sum, game) => sum + game.assists, 0);
         if (recentGoals >= 3) {
           mine.push(item({
             id: `player-hot-window:${team}:${playerName}`,
@@ -249,7 +316,9 @@ function playerItems(played, config, leaders) {
             icon: '📈',
             tier: tierForStreak(recentGoals, { rare: 3, epic: 4, legend: 5 }),
             title: `${playerName} 最近 ${window} 场打进 ${recentGoals} 球`,
-            detail: `${team} · 状态正热`,
+            detail: recentAssists > 0
+              ? `${team} · 顺带还送出 ${recentAssists} 次助攻，一个人扛着球队往前冲`
+              : `${team} · 脚风正顺，门前嗅觉拉满`,
             metric: recentGoals,
             teams: [team],
             round,
@@ -257,16 +326,18 @@ function playerItems(played, config, leaders) {
         }
       }
 
-      // 3) 连续参与进球（进球或助攻）
-      const involvementStreak = trailingStreak(gameCounts, (game) => game.involved);
-      if (involvementStreak >= 3) {
+      // 3) 连续参与进球（纯组织核心：没能连场破门，但场场都插得上手）
+      if (scoringStreak < 2 && involvementStreak >= 3) {
+        const span = gameCounts.slice(-involvementStreak);
+        const goalsInSpan = span.reduce((sum, game) => sum + game.goals, 0);
+        const assistsInSpan = span.reduce((sum, game) => sum + game.assists, 0);
         mine.push(item({
           id: `player-involvement-streak:${team}:${playerName}`,
           category: 'player',
           icon: '🧩',
           tier: tierForStreak(involvementStreak, { rare: 3, epic: 4, legend: 6 }),
           title: `${playerName} 连续 ${involvementStreak} 场参与进球`,
-          detail: `${team} · 每场都有进球或助攻`,
+          detail: `${team} · 这段独造 ${goalsInSpan + assistsInSpan} 球（${goalsInSpan} 球 ${assistsInSpan} 助攻），防得了一个防不了下一个`,
           metric: involvementStreak,
           teams: [team],
           round,
@@ -351,34 +422,47 @@ function playerItems(played, config, leaders) {
         }));
       }
 
-      // 8) 进球荒：能进球的球员（不是后卫）先火过一段，如今连着哑火。
+      // 8) 进球荒：只对「真正靠进球吃饭」的人发——总产量得摆在那儿，而且是真的先火过一段。
+      //    一个只进了三球的替补、或者压根不进球的中场，硬说他球荒只会挨骂（魔笛不是射手）。
       const totalGoals = gameCounts.reduce((sum, game) => sum + game.goals, 0);
+      const scoringGames = gameCounts.filter((game) => game.goals > 0).length;
       const goalDrought = droughtAndPriorRun(gameCounts, (game) => game.goals > 0);
-      if (totalGoals >= 3 && goalDrought.priorRun >= 2 && goalDrought.drought >= 3) {
+      const goalDroughtHit =
+        isProvenScorer({ totalGoals, scoringGames }) &&
+        goalDrought.priorRun >= 3 &&
+        goalDrought.drought >= 4;
+      if (goalDroughtHit) {
         mine.push(item({
           id: `player-goal-drought:${team}:${playerName}`,
           category: 'player',
           icon: '❄️',
-          tier: tierForStreak(goalDrought.drought, { rare: 3, epic: 5, legend: 7 }),
-          title: `${playerName} 陷入进球荒`,
-          detail: `${team} · 此前连续 ${goalDrought.priorRun} 场破门，如今已 ${goalDrought.drought} 场哑火`,
+          tier: tierForStreak(goalDrought.drought, { rare: 4, epic: 6, legend: 8 }),
+          title: `${playerName} 已 ${goalDrought.drought} 场不进球`,
+          detail: `赛季 ${totalGoals} 球在手的射手，此前连续 ${goalDrought.priorRun} 场破门，如今 ${goalDrought.drought} 场没开张 · ${team}`,
           metric: goalDrought.drought,
           teams: [team],
           round,
         }));
       }
 
-      // 9) 参与进球荒：进球+助攻一起算，连着几场都插不上手。
-      const totalInvolved = gameCounts.reduce((sum, game) => sum + (game.involved ? 1 : 0), 0);
+      // 9) 参与进球荒：进球+助攻一起算，同样只对真正的组织核心发，且不跟上面的进球荒重复。
+      const totalAssists = gameCounts.reduce((sum, game) => sum + game.assists, 0);
+      const totalContrib = totalGoals + totalAssists;
+      const contribGames = gameCounts.filter((game) => game.involved).length;
       const involvementDrought = droughtAndPriorRun(gameCounts, (game) => game.involved);
-      if (totalInvolved >= 5 && involvementDrought.priorRun >= 3 && involvementDrought.drought >= 4) {
+      if (
+        !goalDroughtHit &&
+        isCoreCreator({ totalContrib, contribGames }) &&
+        involvementDrought.priorRun >= 4 &&
+        involvementDrought.drought >= 4
+      ) {
         mine.push(item({
           id: `player-involvement-drought:${team}:${playerName}`,
           category: 'player',
           icon: '💤',
-          tier: tierForStreak(involvementDrought.drought, { rare: 4, epic: 6, legend: 8 }),
-          title: `${playerName} 陷入参与进球荒`,
-          detail: `${team} · 之前连续 ${involvementDrought.priorRun} 场参与进球，近 ${involvementDrought.drought} 场断了`,
+          tier: tierForStreak(involvementDrought.drought, { rare: 5, epic: 7, legend: 9 }),
+          title: `${playerName} 已 ${involvementDrought.drought} 场没参与进球`,
+          detail: `本赛季已 ${totalContrib} 次直接制造进球，此前连续 ${involvementDrought.priorRun} 场有所斩获，近 ${involvementDrought.drought} 场却彻底隐身 · ${team}`,
           metric: involvementDrought.drought,
           teams: [team],
           round,
@@ -389,7 +473,7 @@ function playerItems(played, config, leaders) {
     }
   }
 
-  // 8) 射手榜 / 助攻榜领跑
+  // 10) 射手榜 / 助攻榜领跑
   const scorerList = Array.isArray(leaders?.scorerList) ? leaders.scorerList : [];
   const assistList = Array.isArray(leaders?.assistList) ? leaders.assistList : [];
   const topScorer = scorerList[0];
@@ -401,7 +485,11 @@ function playerItems(played, config, leaders) {
       icon: '👟',
       tier: gap >= 3 ? 'epic' : gap >= 2 ? 'rare' : 'common',
       title: `${topScorer.name} 以 ${topScorer.goals} 球领跑射手榜`,
-      detail: gap > 0 ? `${topScorer.team} · 领先次席 ${gap} 球` : `${topScorer.team} · 与身后球员紧咬`,
+      detail: gap >= 3
+        ? `${topScorer.team} · 射手榜一骑绝尘，甩开次席 ${gap} 球`
+        : gap > 0
+          ? `${topScorer.team} · 领先次席 ${gap} 球，头把交椅坐得稳稳的`
+          : `${topScorer.team} · 与身后球员紧咬，金靴悬念拉满`,
       metric: num(topScorer.goals),
       teams: [topScorer.team],
       round: lastRoundOf(matchesOfTeam(played, topScorer.team)),
@@ -422,7 +510,7 @@ function playerItems(played, config, leaders) {
     }));
   }
 
-  // 9) 效率怪：场均参与进球（要求出场够多，别让一场论霸榜）
+  // 11) 效率怪：场均参与进球（要求出场够多，别让一场论霸榜）
   for (const stat of computePlayerStats(played)) {
     const apps = played.filter((match) => sideOf(match, stat.team)).length;
     if (apps < 3) continue;
@@ -459,15 +547,22 @@ function teamItems(played, config) {
     const round = lastRoundOf(teamMatches);
     const mine = [];
 
+    // 当前联赛名次，用来给「连胜 / 不胜」这类状态配上背景（剑指冠军 vs 后来居上）。
+    const totalTeams = teams.length;
+    const rankNow = rankSnapshot(config, played, round).get(team) ?? null;
+
     const winStreak = trailingStreak(outcomes, (value) => value === 'win');
     if (winStreak >= 2) {
+      const streakStartRound = roundOf(teamMatches[teamMatches.length - winStreak]);
+      const rankBefore = rankSnapshot(config, played, streakStartRound - 1).get(team) ?? null;
+      const climbed = Number.isFinite(rankBefore) && Number.isFinite(rankNow) ? rankBefore - rankNow : 0;
       mine.push(item({
         id: `team-win-streak:${team}`,
         category: 'team',
         icon: '⚡',
         tier: tierForStreak(winStreak, { rare: 3, epic: 4, legend: 6 }),
         title: `${team} ${winStreak} 连胜`,
-        detail: `当前状态火热`,
+        detail: risingBlurb(rankNow, climbed, totalTeams),
         metric: winStreak,
         teams: [team],
         round,
@@ -482,7 +577,7 @@ function teamItems(played, config) {
         icon: '🛡️',
         tier: tierForStreak(unbeaten, { rare: 4, epic: 6, legend: 8 }),
         title: `${team} 已 ${unbeaten} 场不败`,
-        detail: '最近一段稳如磐石',
+        detail: withBlurb(positionBlurb(rankNow, totalTeams), '金身不破，谁都奈何不了他们'),
         metric: unbeaten,
         teams: [team],
         round,
@@ -497,7 +592,7 @@ function teamItems(played, config) {
         icon: '😰',
         tier: tierForStreak(winless, { rare: 4, epic: 6, legend: 8 }),
         title: `${team} 已经 ${winless} 场不胜`,
-        detail: '急需一场胜利止血',
+        detail: withBlurb(positionBlurb(rankNow, totalTeams), '急需一场胜利止住颓势'),
         metric: winless,
         teams: [team],
         round,
@@ -512,7 +607,7 @@ function teamItems(played, config) {
         icon: '💧',
         tier: tierForStreak(lossStreak, { rare: 3, epic: 4, legend: 5 }),
         title: `${team} 遭遇 ${lossStreak} 连败`,
-        detail: '更衣室压力不小',
+        detail: withBlurb(positionBlurb(rankNow, totalTeams), '更衣室气氛跌到冰点'),
         metric: lossStreak,
         teams: [team],
         round,
@@ -528,7 +623,7 @@ function teamItems(played, config) {
         icon: '🧱',
         tier: tierForStreak(cleanSheets, { rare: 2, epic: 3, legend: 4 }),
         title: `${team} 连续 ${cleanSheets} 场零封`,
-        detail: '后防线完全封锁了对手',
+        detail: '后防线像上了锁，对手连门都摸不着',
         metric: cleanSheets,
         teams: [team],
         round,
@@ -543,7 +638,7 @@ function teamItems(played, config) {
         icon: '🎯',
         tier: teamMatches.length >= 6 ? 'epic' : 'rare',
         title: `${team} 场场都有进球`,
-        detail: `${teamMatches.length} 场比赛从未被零封`,
+        detail: `${teamMatches.length} 场比赛场场破门，进攻火力从不断电`,
         metric: teamMatches.length,
         teams: [team],
         round,
@@ -559,7 +654,7 @@ function teamItems(played, config) {
         icon: '🏟️',
         tier: 'epic',
         title: `${team} 主场全胜`,
-        detail: `${homeMatches.length} 个主场全部拿下`,
+        detail: `${homeMatches.length} 个主场一个都没丢，把家门口变成了堡垒`,
         metric: homeMatches.length,
         teams: [team],
         round,
@@ -575,7 +670,7 @@ function teamItems(played, config) {
         icon: '🧳',
         tier: 'rare',
         title: `${team} 客场全败`,
-        detail: `${awayMatches.length} 个客场一分未得`,
+        detail: `${awayMatches.length} 个客场全部沦陷，一出远门就腿软`,
         metric: awayMatches.length,
         teams: [team],
         round,
@@ -608,7 +703,7 @@ function teamItems(played, config) {
         icon: '🚂',
         tier: attackKing.goals >= 12 ? 'epic' : 'rare',
         title: `${attackKing.team} 是联赛火力最猛的球队`,
-        detail: `${attackKing.played} 场轰进 ${attackKing.goals} 球`,
+        detail: `${attackKing.played} 场狂轰 ${attackKing.goals} 球，场均像开了挂`,
         metric: attackKing.goals,
         teams: [attackKing.team],
         round: lastRoundOf(matchesOfTeam(played, attackKing.team)),
@@ -624,7 +719,7 @@ function teamItems(played, config) {
         icon: '🧤',
         tier: defenseKing.conceded <= 2 ? 'epic' : 'rare',
         title: `${defenseKing.team} 的防线是联赛最稳的`,
-        detail: `${defenseKing.played} 场只丢 ${defenseKing.conceded} 球`,
+        detail: `${defenseKing.played} 场只丢 ${defenseKing.conceded} 球，城门固若金汤`,
         // 指标用「守住多少场」而不是失球数：失球越少越厉害，拿失球数当指标会让难度条反着走。
         metric: defenseKing.played,
         teams: [defenseKing.team],
@@ -766,7 +861,7 @@ function statItems(played) {
       icon: '💥',
       tier: biggest.diff >= 5 ? 'epic' : 'rare',
       title: `本赛季最大分差：${winner} ${hiSide}:${loSide} ${loser}`,
-      detail: `第 ${biggest.match.round} 轮 · 分差 ${biggest.diff} 球`,
+      detail: `第 ${biggest.match.round} 轮 · 一场 ${biggest.diff} 球的酣畅大胜`,
       metric: biggest.diff,
       teams: [winner, loser],
       round: roundOf(biggest.match),
@@ -805,7 +900,7 @@ function statItems(played) {
             icon: '🎩',
             tier: count >= 4 ? 'legend' : 'epic',
             title: `${name} 单场打进 ${count} 球`,
-            detail: `第 ${match.round} 轮 · ${team}`,
+            detail: `第 ${match.round} 轮 · ${team} 的攻击线全靠他一个人扛`,
             metric: count,
             teams: [team],
             round: roundOf(match),
