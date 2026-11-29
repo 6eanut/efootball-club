@@ -408,6 +408,28 @@ describe('view smoke tests', () => {
     expect(textOf(finished)).toContain('前三名奖金');
   });
 
+  it('renders runner-up and third cards from real standings, not zeroed stats', () => {
+    const ranked = [
+      rankedTeam('甲', 1, { points: 10, wins: 3, draws: 1, losses: 0, goalsFor: 9, goalsAgainst: 2, goalDifference: 7 }),
+      rankedTeam('乙', 2, { points: 7, wins: 2, draws: 1, losses: 1, goalsFor: 6, goalsAgainst: 4, goalDifference: 2 }),
+      rankedTeam('丙', 3, { points: 5, wins: 1, draws: 2, losses: 1, goalsFor: 5, goalsAgainst: 5, goalDifference: 0 }),
+    ];
+    const summary = buildAwardSummary({}, { rankedTeams: ranked, playerStats: [] });
+    const view = renderAwardsView({
+      seasonFinished: true,
+      summary,
+      players: [],
+      rankedTeams: ranked,
+      championProgression: [],
+      totalTeams: 3,
+    });
+    const text = textOf(view);
+    expect(text).toContain('3 胜 1 平 0 负');
+    expect(text).toContain('落后冠军 3 分');
+    expect(text).toContain('以 5 分结束赛季，落后亚军 2 分');
+    expect(text).not.toContain('0 胜 0 平 0 负');
+  });
+
   it('renders the match form, with head-to-head when available', () => {
     const withH2h = textOf(openMatchForm(nextMatch, {
       onSave: () => {},

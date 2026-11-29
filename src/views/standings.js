@@ -86,17 +86,17 @@ function tiePairs(group) {
   const recordOf = (teamA, teamB) => {
     const row = rowByTeam.get(teamA);
     const versus = row?.versus?.find((item) => item.team === teamB);
-    return versus ?? { played: 0, wins: 0, draws: 0, losses: 0, goalDifference: 0 };
+    return versus ?? { played: 0, wins: 0, draws: 0, losses: 0, points: 0, goalDifference: 0 };
   };
 
+  // 先比相互比赛积分，积分相同再比相互净胜球；从没交过手的退回整体净胜球。
   const edge = (teamA, teamB, versus) => {
     if (versus.played === 0) return '未交手 · 比净胜球';
-    if (versus.wins > versus.losses || (versus.wins === versus.losses && versus.goalDifference > 0)) {
-      return `${teamA} 占优`;
-    }
-    if (versus.losses > versus.wins || (versus.wins === versus.losses && versus.goalDifference < 0)) {
-      return `${teamB} 占优`;
-    }
+    const opponentPoints = versus.losses * 3 + versus.draws;
+    if (versus.points > opponentPoints) return `${teamA} 占优`;
+    if (versus.points < opponentPoints) return `${teamB} 占优`;
+    if (versus.goalDifference > 0) return `${teamA} 占优`;
+    if (versus.goalDifference < 0) return `${teamB} 占优`;
     return '相互持平';
   };
 
@@ -109,7 +109,7 @@ function tiePairs(group) {
         el('td', { className: 'tie-vs muted', text: '对' }),
         el('td', { className: 'team-col' }, [teamCell(teams[j])]),
         el('td', { className: 'num-cell', text: versus.played === 0 ? '—' : `${versus.played} 场` }),
-        el('td', { className: 'num-cell', text: versus.played === 0 ? '—' : `${versus.wins}胜${versus.draws}平${versus.losses}负` }),
+        el('td', { className: 'num-cell', text: versus.played === 0 ? '—' : `${versus.wins}胜${versus.draws}平${versus.losses}负 · ${versus.points}分` }),
         el('td', {
           className: `num-cell gd-cell ${versus.goalDifference > 0 ? 'gd-positive' : versus.goalDifference < 0 ? 'gd-negative' : 'gd-zero'}`,
           text: versus.played === 0 ? '—' : `${versus.goalDifference > 0 ? '+' : ''}${versus.goalDifference}`,
@@ -122,7 +122,7 @@ function tiePairs(group) {
   return el('div', { className: 'tie-mini' }, [
     el('div', { className: 'tie-mini-title' }, [
       el('span', { text: `同分球队两两比较 · ${group.points} 分 · ${teams.length} 队` }),
-      el('span', { className: 'tie-mini-hint muted', text: '直接对话占优者靠前，未交手看净胜球' }),
+      el('span', { className: 'tie-mini-hint muted', text: '先比相互积分，再看相互净胜球；未交手退回净胜球' }),
     ]),
     el('div', { className: 'table-wrap' }, [
       el('table', { className: 'standings-table tie-pair-table' }, [

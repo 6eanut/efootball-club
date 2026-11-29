@@ -123,11 +123,11 @@ function buildOwnerMap(config) {
 
 const modalStack = [];
 
-function pushModal({ ariaLabel, content }) {
+function pushModal({ ariaLabel, content, className = '' }) {
   const trigger = document.activeElement;
 
   const modal = el('div', {
-    className: 'modal',
+    className: `modal${className ? ` ${className}` : ''}`,
     role: 'dialog',
     'aria-modal': 'true',
     'aria-label': ariaLabel,
@@ -189,6 +189,7 @@ function openMatchReport(matchId, { allowEdit = true } = {}) {
   }
   pushModal({
     ariaLabel: '比赛战报',
+    className: 'modal-report',
     content: () => renderMatchReportView(match, {
       ownerByTeam: buildOwnerMap(state.config),
       onEdit: allowEdit
@@ -239,18 +240,85 @@ function openTeamDetail(team) {
   });
 }
 
-// 球员改名：三张榜单上都能触发，改名后同步刷新该队所有比赛里的记录。
-function openRenamePlayer(player) {
-  let value = player.name;
-  const input = el('input', { type: 'text', value: player.name });
+// 从所有已记录的比赛里汇总「有数据」的球员，按球队分组，供改名时挑选。
+function collectRoster(matches, config) {
+  const teamOrder = [...config.teamsA, ...config.teamsB];
+  const namesByTeam = new Map(teamOrder.map((team) => [team, new Set()]));
+  const seen = new Set();
+  const add = (team, name) => {
+    const clean = String(name ?? '').trim();
+    if (!team || !clean) return;
+    const key = `${team}::${clean}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (!namesByTeam.has(team)) namesByTeam.set(team, new Set());
+    namesByTeam.get(team).add(clean);
+  };
+
+  for (const match of matches) {
+    if (!match) continue;
+    const sides = [
+      [match.homeTeam, match.homeScorers], [match.awayTeam, match.awayScorers],
+      [match.homeTeam, match.homeAssists], [match.awayTeam, match.awayAssists],
+      [match.homeTeam, match.homePlayerCards], [match.awayTeam, match.awayPlayerCards],
+    ];
+    for (const [team, list] of sides) {
+      for (const entry of list ?? []) add(team, entry?.name);
+    }
+    if (match.mvp?.team && match.mvp?.name) add(match.mvp.team, match.mvp.name);
+  }
+
+  const roster = [];
+  for (const [team, names] of namesByTeam) {
+    for (const name of [...names].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'))) {
+      roster.push({ team, name });
+    }
+  }
+  return roster;
+}
+
+// 球员改名：只留一个低调小入口 → 按球队分组选人 → 输入新名字；改名同步刷新该球员每场比赛。
+function openRenamePicker() {
+  const roster = collectRoster(state.matches, state.config);
+  if (roster.length === 0) {
+    showToast('还没有可改名的球员，先录入一场比赛吧', 'error');
+    return;
+  }
+
+  const optionsByTeam = new Map();
+  roster.forEach((player, index) => {
+    if (!optionsByTeam.has(player.team)) optionsByTeam.set(player.team, []);
+    optionsByTeam.get(player.team).push(el('option', { value: String(index), text: player.name }));
+  });
+
+  const select = el('select', {}, [...optionsByTeam].map(([team, options]) => (
+    el('optgroup', { label: team }, options)
+  )));
+
+  let value = roster[0].name;
+  const input = el('input', { type: 'text', value });
   const errorBox = el('div', { className: 'error' });
   input.addEventListener('input', (event) => {
     value = event.target.value;
   });
 
+  // 切换球员时把输入框预填成当前名字，方便直接改。
+  select.addEventListener('change', () => {
+    const picked = roster[Number(select.value)];
+    if (picked) {
+      value = picked.name;
+      input.value = picked.name;
+    }
+    errorBox.textContent = '';
+  });
+
   const form = el('div', { className: 'panel rename-form' }, [
-    el('h3', { text: `给 ${player.team} 的球员改名` }),
-    el('p', { className: 'muted', text: '改名会同步更新这名球员在所有已记录比赛里的进球、助攻、牌务和全场最佳。' }),
+    el('h3', { text: '球员改名' }),
+    el('p', { className: 'muted', text: '先按球队选择球员，再输入新名字；改名会同步更新他在每场比赛里的进球、助攻、牌务和全场最佳。' }),
+    el('label', { className: 'field' }, [
+      el('span', { text: '球员' }),
+      select,
+    ]),
     el('label', { className: 'field' }, [
       el('span', { text: '新名字' }),
       input,
@@ -262,18 +330,22 @@ function openRenamePlayer(player) {
         type: 'button',
         text: '确认改名',
         onClick: () => {
+          const picked = roster[Number(select.value)];
           const next = value.trim();
+          if (!picked) {
+            return;
+          }
           if (!next) {
             errorBox.textContent = '名字不能为空';
             return;
           }
-          if (next === player.name) {
+          if (next === picked.name) {
             closeTop();
             return;
           }
           closeTop();
-          if (persist(renamePlayer(state, player.team, player.name, next))) {
-            showToast(`已把 ${player.name} 改名为 ${next}`);
+          if (persist(renamePlayer(state, picked.team, picked.name, next))) {
+            showToast(`已把 ${picked.team} 的 ${picked.name} 改名为 ${next}`);
           }
         },
       }),
@@ -523,7 +595,7 @@ function renderLeague() {
         recent: { label: '近十场积分榜', ranked: rankTeams(state.config, state.matches, { recent: 10 }) },
       },
     }),
-    leaders: () => renderLeadersView(leaders, openPlayerDetail, openRenamePlayer),
+    leaders: () => renderLeadersView(leaders, openPlayerDetail, openRenamePicker),
     news: () => renderNewsView({ news, odds, playedCount }),
     awards: () => {
       const championTeam = rankedTeams[0]?.team;

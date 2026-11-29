@@ -4914,3 +4914,251 @@ tbody tr.row-medal-bronze {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- 球员改名入口（低调小按钮，点开再按球队选人） ---------- */
+
+.leaders-view {
+  display: grid;
+  gap: 12px;
+}
+
+.leaders-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.leaders-rename-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.leaders-rename-entry:hover,
+.leaders-rename-entry:focus-visible {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-weak);
+  outline: none;
+}
+
+/* ---------- 比赛战报：放大、收干净（覆盖前面那版偏小的样式） ---------- */
+
+.modal.modal-report {
+  width: min(920px, 100%);
+}
+
+.match-report {
+  display: grid;
+  gap: 20px;
+  padding: 24px 28px 28px;
+}
+
+.report-head {
+  align-items: center;
+  padding-bottom: 4px;
+}
+
+.report-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-kicker {
+  letter-spacing: 0.04em;
+}
+
+.report-status {
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-weight: 700;
+}
+
+.report-scoreboard {
+  gap: 24px;
+  padding: 30px 34px;
+  border-radius: 16px;
+  background: var(--panel-alt);
+  box-shadow: none;
+}
+
+.report-side {
+  gap: 10px;
+}
+
+.report-venue {
+  letter-spacing: 0.12em;
+}
+
+.report-team {
+  gap: 10px;
+}
+
+.report-team .team-crest {
+  --s: 48px;
+}
+
+.report-team-name {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.report-score {
+  align-items: center;
+  gap: 10px;
+}
+
+.report-score-num {
+  font-size: 52px;
+  font-weight: 800;
+}
+
+.report-score-sep {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.report-score.is-pending {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.report-result {
+  margin: -6px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.report-team-grid {
+  gap: 18px;
+}
+
+.report-team-col {
+  gap: 16px;
+  padding: 18px 22px 20px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.report-team-col-head {
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.report-team-col-head .team-crest {
+  --s: 28px;
+}
+
+.report-panel {
+  gap: 6px;
+}
+
+.report-panel-head {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* 进球 / 助攻 / 红黄牌从一格格彩色胶囊，改成左右对齐、细分隔线的一行行明细。 */
+.report-events {
+  display: grid;
+  gap: 0;
+}
+
+.report-event {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.report-event:last-child {
+  border-bottom: none;
+}
+
+.report-event-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-event-count {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-mvp {
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border-left: 3px solid #d99a1b;
+  background: var(--panel-alt);
+}
+
+.report-mvp.is-empty {
+  border-left-color: var(--border);
+}
+
+.report-mvp-kicker {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+
+.report-mvp-name .team-crest {
+  --s: 26px;
+}
+
+@media (max-width: 680px) {
+  .match-report {
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .report-scoreboard {
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .report-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-team .team-crest {
+    --s: 40px;
+  }
+
+  .report-team-name {
+    font-size: 17px;
+  }
+
+  .report-score-num {
+    font-size: 40px;
+  }
+}

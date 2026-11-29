@@ -80,13 +80,17 @@ function headToHeadRecord(teamA, teamB, matches, playedOnly = true) {
   return { played, aWins, draws, bWins, aGoals, bGoals, aDiff: aGoals - bGoals };
 }
 
-// 两两比较的「胜负关系」：只看这一对球队，先比相互净胜球，再看整体数据。
+// 两两比较的「胜负关系」：只看这一对球队。先比相互比赛积分（直接对话里拿到的分），
+// 积分相同再比相互净胜球；从没交过手（同一教练的球队之间必然如此）才退回整体数据。
 // 返回 -1 表示 left 应排在 right 前面，1 表示相反，0 表示两队各项数据完全持平。
 // 注意这里故意不掺入队名：队名只在最终稳定排序时才用，避免把随机的字母顺序当成战绩。
 function pairSign(left, right, matches) {
   const h2h = headToHeadRecord(left.team, right.team, matches);
+  const leftPoints = h2h.aWins * 3 + h2h.draws;
+  const rightPoints = h2h.bWins * 3 + h2h.draws;
   const diff =
-    -h2h.aDiff ||
+    rightPoints - leftPoints ||
+    (h2h.played > 0 ? -h2h.aDiff : 0) ||
     right.goalDifference - left.goalDifference ||
     right.goalsFor - left.goalsFor ||
     left.fairPlayPoints - right.fairPlayPoints;
@@ -97,36 +101,26 @@ function pairSign(left, right, matches) {
 
 function compareTwoTeamTie(left, right, matches, canRequirePlayoff) {
   const h2h = headToHeadRecord(left.team, right.team, matches);
-  const leftHeadToHead = h2h.aDiff;
-  const rightHeadToHead = -h2h.aDiff;
-
-  const leftKey = {
-    headToHead: leftHeadToHead,
-    goalDifference: left.goalDifference,
-    goalsFor: left.goalsFor,
-    fairPlayPoints: left.fairPlayPoints,
-    team: left.team,
-  };
-  const rightKey = {
-    headToHead: rightHeadToHead,
-    goalDifference: right.goalDifference,
-    goalsFor: right.goalsFor,
-    fairPlayPoints: right.fairPlayPoints,
-    team: right.team,
-  };
+  // 相互比赛积分：直接对话里两队各自拿到的分（平局对双方一样，差的就是谁赢得多）。
+  const leftPoints = h2h.aWins * 3 + h2h.draws;
+  const rightPoints = h2h.bWins * 3 + h2h.draws;
+  const leftHeadDiff = h2h.aDiff;
+  const rightHeadDiff = -h2h.aDiff;
 
   const cmp =
-    rightKey.headToHead - leftKey.headToHead ||
-    rightKey.goalDifference - leftKey.goalDifference ||
-    rightKey.goalsFor - leftKey.goalsFor ||
-    leftKey.fairPlayPoints - rightKey.fairPlayPoints ||
-    leftKey.team.localeCompare(rightKey.team, 'zh-Hans-CN');
+    rightPoints - leftPoints ||
+    rightHeadDiff - leftHeadDiff ||
+    right.goalDifference - left.goalDifference ||
+    right.goalsFor - left.goalsFor ||
+    left.fairPlayPoints - right.fairPlayPoints ||
+    left.team.localeCompare(right.team, 'zh-Hans-CN');
 
   const isTotallyTied =
-    leftKey.headToHead === rightKey.headToHead &&
-    leftKey.goalDifference === rightKey.goalDifference &&
-    leftKey.goalsFor === rightKey.goalsFor &&
-    leftKey.fairPlayPoints === rightKey.fairPlayPoints;
+    leftPoints === rightPoints &&
+    leftHeadDiff === rightHeadDiff &&
+    left.goalDifference === right.goalDifference &&
+    left.goalsFor === right.goalsFor &&
+    left.fairPlayPoints === right.fairPlayPoints;
 
   const ordered = cmp <= 0 ? [left, right] : [right, left];
   if (isTotallyTied && canRequirePlayoff) {
@@ -295,6 +289,8 @@ export function computeTieGroups(config, matches) {
             wins: h2h.aWins,
             draws: h2h.draws,
             losses: h2h.bWins,
+            // 相互比赛积分：这支队在与对手的直接对话里拿到的分。
+            points: h2h.aWins * 3 + h2h.draws,
             goalDifference: h2h.aDiff,
           };
         }),

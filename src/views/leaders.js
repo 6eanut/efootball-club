@@ -46,29 +46,14 @@ export function renderList(title, items, emptyText, columns, emptyHint = '', onP
               }
               if (column.key === 'name') {
                 return el('td', {}, [
-                  el('span', { className: 'name-cell-inner' }, [
-                    onPlayerClick
-                      ? el('button', {
-                          className: 'player-link',
-                          type: 'button',
-                          title: '查看球员数据',
-                          onClick: () => onPlayerClick(item),
-                        }, [el('span', { text: item.name })])
-                      : el('span', { text: item.name }),
-                    options.onRename
-                      ? el('button', {
-                          className: 'player-rename',
-                          type: 'button',
-                          title: `把 ${item.name} 改个名字`,
-                          'aria-label': `改名 ${item.name}`,
-                          text: '✎',
-                          onClick: (event) => {
-                            event?.stopPropagation?.();
-                            options.onRename(item);
-                          },
-                        })
-                      : null,
-                  ]),
+                  onPlayerClick
+                    ? el('button', {
+                        className: 'player-link',
+                        type: 'button',
+                        title: '查看球员数据',
+                        onClick: () => onPlayerClick(item),
+                      }, [el('span', { text: item.name })])
+                    : el('span', { text: item.name }),
                 ]);
               }
               const value = item[column.key];
@@ -83,8 +68,8 @@ export function renderList(title, items, emptyText, columns, emptyHint = '', onP
   ]);
 }
 
-export function renderLeadersView(leaders, onPlayerClick, onRename = null) {
-  return el('div', { className: 'grid-three' }, [
+export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
+  const grid = el('div', { className: 'grid-three' }, [
     renderList('射手榜', leaders.scorerList, '暂无进球记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -93,7 +78,7 @@ export function renderLeadersView(leaders, onPlayerClick, onRename = null) {
       { key: 'assists', label: '助攻', animate: true },
       { key: 'mvpCount', label: 'MVP 场次', animate: true },
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
-    ], '录入比赛比分后，射手榜会在这里出现', onPlayerClick, { icon: '👟', emptyIcon: '👟', onRename }),
+    ], '录入比赛比分后，射手榜会在这里出现', onPlayerClick, { icon: '👟', emptyIcon: '👟' }),
     renderList('助攻榜', leaders.assistList, '暂无助攻记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -102,7 +87,7 @@ export function renderLeadersView(leaders, onPlayerClick, onRename = null) {
       { key: 'goals', label: '进球', animate: true },
       { key: 'mvpCount', label: 'MVP 场次', animate: true },
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
-    ], '录入比赛助攻后，助攻榜会在这里出现', onPlayerClick, { icon: '🎯', emptyIcon: '🎯', onRename }),
+    ], '录入比赛助攻后，助攻榜会在这里出现', onPlayerClick, { icon: '🎯', emptyIcon: '🎯' }),
     renderList('金球榜', leaders.mvpList ?? [], '暂无全场最佳记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -111,6 +96,23 @@ export function renderLeadersView(leaders, onPlayerClick, onRename = null) {
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
       { key: 'goals', label: '进球', animate: true },
       { key: 'assists', label: '助攻', animate: true },
-    ], '录入比赛时填写全场最佳后会在这里出现', onPlayerClick, { icon: '⭐', emptyIcon: '⭐', onRename }),
+    ], '录入比赛时填写全场最佳后会在这里出现', onPlayerClick, { icon: '⭐', emptyIcon: '⭐' }),
+  ]);
+
+  if (!onOpenRename) {
+    return grid;
+  }
+  // 改名只留一个低调的小入口，点开再按球队分组选人，不在每行名字后面挂按钮。
+  return el('div', { className: 'leaders-view' }, [
+    el('div', { className: 'leaders-toolbar' }, [
+      el('button', {
+        className: 'leaders-rename-entry',
+        type: 'button',
+        text: '球员改名',
+        title: '按球队选择球员，再输入新名字',
+        onClick: () => onOpenRename(),
+      }),
+    ]),
+    grid,
   ]);
 }

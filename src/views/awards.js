@@ -6,7 +6,6 @@ const PODIUM_MEDALS = ['🥇', '🥈', '🥉'];
 const PODIUM_CLASS = ['gold', 'silver', 'bronze'];
 // 领奖台站位：亚军居左、冠军居中（最高一台）、季军居右。
 const PODIUM_ORDER = [1, 0, 2];
-const RUNNER_SLOTS = [1, 2];
 
 function renderPrizeValue(value) {
   return `${value} 元`;
@@ -212,8 +211,10 @@ export function renderAwardsView({ seasonFinished, summary, players = [], ranked
   const championPoints = championRow?.points ?? 0;
   const secondPoints = rankedTeams.find((row) => row.rank === 2)?.points ?? 0;
 
-  const runners = RUNNER_SLOTS
-    .map((slot) => summary.podium[slot])
+  // 亚军 / 季军要用积分榜行（有胜平负、进失球、积分），不能直接拿领奖台对象——
+  // 领奖台对象只有名次和奖金，拿它去拼战绩会算出「0 胜 0 平 0 负」这种胡话。
+  const runnerRows = [2, 3]
+    .map((rank) => rankedTeams.find((row) => row.rank === rank) ?? null)
     .filter(Boolean);
 
   return el('div', { className: 'awards-stage' }, [
@@ -223,12 +224,12 @@ export function renderAwardsView({ seasonFinished, summary, players = [], ranked
       awardPanelTitle('🏆', '前三名奖金'),
       renderPodium(summary.podium),
     ]),
-    runners.length
+    runnerRows.length
       ? el('div', { className: 'panel award-panel' }, [
           awardPanelTitle('📖', '亚军与季军'),
           el('div', { className: 'runner-grid' }, [
-            renderRunnerCard(summary.podium[1], 1, championPoints, secondPoints, players),
-            renderRunnerCard(summary.podium[2], 2, championPoints, secondPoints, players),
+            renderRunnerCard(runnerRows[0], 1, championPoints, secondPoints, players),
+            renderRunnerCard(runnerRows[1], 2, championPoints, secondPoints, players),
           ]),
         ])
       : null,

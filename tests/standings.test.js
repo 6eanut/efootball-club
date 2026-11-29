@@ -75,6 +75,23 @@ describe('rankTeams', () => {
     expect(ranked[1].team).toBe('A');
   });
 
+  it('ranks by mutual points before mutual goal difference', () => {
+    // A、B 同积 6 分：直接对话 A 两胜一负，相互积分 6:3 占优；
+    // 但相互净胜球是 A −3 / B +3，单看净胜球会把 B 抬到前面。规则要求先比相互积分，所以 A 排前。
+    const ranked = rankTeams(
+      { teamsA: ['A', 'C'], teamsB: ['B', 'D'] },
+      [
+        createMatch('A', 'B', 1, 0),
+        createMatch('B', 'A', 0, 1),
+        createMatch('A', 'B', 0, 5),
+        createMatch('B', 'C', 2, 0),
+      ]
+    );
+
+    expect(ranked[0].team).toBe('A');
+    expect(ranked[1].team).toBe('B');
+  });
+
   it('marks a fully tied two-team group for playoff after the season is complete', () => {
     const ranked = rankTeams(
       { teamsA: ['A'], teamsB: ['B'] },

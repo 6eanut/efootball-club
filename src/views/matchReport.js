@@ -36,7 +36,7 @@ function eventPanel(title, icon, items, render) {
   const list = Array.isArray(items) ? items.filter((item) => item && (item.name || item.count || item.yellow || item.red)) : [];
   return el('div', { className: 'report-panel' }, [
     el('div', { className: 'report-panel-head' }, [
-      el('span', { className: 'report-panel-icon', text: icon }),
+      icon ? el('span', { className: 'report-panel-icon', text: icon }) : null,
       el('span', { text: title }),
     ]),
     list.length
@@ -51,9 +51,9 @@ function teamPanels(side, match) {
   const cards = match[`${side}PlayerCards`];
   return el('div', { className: 'report-team-col' }, [
     el('div', { className: 'report-team-col-head' }, [teamBadge(match[`${side}Team`]), el('span', { text: match[`${side}Team`] })]),
-    eventPanel('进球', '⚽', scorers, scoreEntry),
-    eventPanel('助攻', '🅰️', assists, scoreEntry),
-    eventPanel('红黄牌', '🟨', cards, cardEntry),
+    eventPanel('进球', null, scorers, scoreEntry),
+    eventPanel('助攻', null, assists, scoreEntry),
+    eventPanel('红黄牌', null, cards, cardEntry),
   ]);
 }
 
