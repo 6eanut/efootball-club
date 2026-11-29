@@ -1,4 +1,4 @@
-import { el } from '../ui.js';
+import { el, teamCell } from '../ui.js';
 import { cardTotals } from '../discipline.js';
 import { validateContributionTotals, validateMvpSelection } from '../leaders.js';
 import { renderHeadToHead } from './nextMatch.js';
@@ -11,7 +11,7 @@ function createCardList(items = []) {
   return (Array.isArray(items) ? items : []).map((item) => ({ name: item.name ?? '', yellow: item.yellow ?? 0, red: item.red ?? 0 }));
 }
 
-export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensions = [], h2h = null }) {
+export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensions = [], h2h = null, onMatchClick = null }) {
   const state = {
     homeGoals: match.homeGoals,
     awayGoals: match.awayGoals,
@@ -139,10 +139,23 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
 
   function render() {
     root.replaceChildren(
-      el('h3', { text: `${match.homeTeam} vs ${match.awayTeam}` }),
+      el('div', { className: 'match-form-head' }, [
+        el('div', { className: 'match-form-kicker', text: `第 ${match.round} 轮 · 第 ${match.matchNumber} 场` }),
+        el('div', { className: 'match-form-versus' }, [
+          el('div', { className: 'match-form-side' }, [
+            el('span', { className: 'match-form-venue', text: '主' }),
+            teamCell(match.homeTeam),
+          ]),
+          el('span', { className: 'match-form-vs', text: 'VS' }),
+          el('div', { className: 'match-form-side is-away' }, [
+            el('span', { className: 'match-form-venue', text: '客' }),
+            teamCell(match.awayTeam),
+          ]),
+        ]),
+      ]),
       suspensions.length ? el('div', { className: 'error', text: `停赛提醒：${suspensions.map((item) => `${item.name}（${item.team}，还需 ${item.pendingSuspension} 场）`).join('、')}` }) : null,
-      h2h ? renderHeadToHead(h2h) : null,
-      el('div', { className: 'field-grid' }, [
+      h2h ? renderHeadToHead(h2h, onMatchClick) : null,
+      el('div', { className: 'match-score-grid' }, [
         el('label', { className: 'field' }, [
           el('span', { text: '主队比分' }),
           el('input', {

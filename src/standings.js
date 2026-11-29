@@ -47,31 +47,58 @@ function compareOverall(left, right) {
   );
 }
 
-function compareTwoTeamTie(left, right, matches, canRequirePlayoff) {
-  let leftHeadToHead = 0;
-  let rightHeadToHead = 0;
+// 两个球队之间已结算交手的记录（从 teamA 视角）。
+function headToHeadRecord(teamA, teamB, matches, playedOnly = true) {
+  let played = 0;
+  let aWins = 0;
+  let draws = 0;
+  let bWins = 0;
+  let aGoals = 0;
+  let bGoals = 0;
 
   for (const match of matches) {
-    if (!match.isPlayed) {
+    if (playedOnly && !match.isPlayed) {
       continue;
     }
-
     const involved =
-      (match.homeTeam === left.team && match.awayTeam === right.team) ||
-      (match.homeTeam === right.team && match.awayTeam === left.team);
-
+      (match.homeTeam === teamA && match.awayTeam === teamB) ||
+      (match.homeTeam === teamB && match.awayTeam === teamA);
     if (!involved) {
       continue;
     }
 
-    if (match.homeTeam === left.team) {
-      leftHeadToHead += match.homeGoals - match.awayGoals;
-      rightHeadToHead += match.awayGoals - match.homeGoals;
-    } else {
-      leftHeadToHead += match.awayGoals - match.homeGoals;
-      rightHeadToHead += match.homeGoals - match.awayGoals;
-    }
+    const aFor = match.homeTeam === teamA ? match.homeGoals : match.awayGoals;
+    const bFor = match.homeTeam === teamA ? match.awayGoals : match.homeGoals;
+    played += 1;
+    aGoals += aFor;
+    bGoals += bFor;
+    if (aFor > bFor) aWins += 1;
+    else if (aFor < bFor) bWins += 1;
+    else draws += 1;
   }
+
+  return { played, aWins, draws, bWins, aGoals, bGoals, aDiff: aGoals - bGoals };
+}
+
+// 两两比较的「胜负关系」：只看这一对球队，先比相互净胜球，再看整体数据。
+// 返回 -1 表示 left 应排在 right 前面，1 表示相反，0 表示两队各项数据完全持平。
+// 注意这里故意不掺入队名：队名只在最终稳定排序时才用，避免把随机的字母顺序当成战绩。
+function pairSign(left, right, matches) {
+  const h2h = headToHeadRecord(left.team, right.team, matches);
+  const diff =
+    -h2h.aDiff ||
+    right.goalDifference - left.goalDifference ||
+    right.goalsFor - left.goalsFor ||
+    left.fairPlayPoints - right.fairPlayPoints;
+  if (diff < 0) return -1;
+  if (diff > 0) return 1;
+  return 0;
+}
+
+function compareTwoTeamTie(left, right, matches, canRequirePlayoff) {
+  const h2h = headToHeadRecord(left.team, right.team, matches);
+  const leftHeadToHead = h2h.aDiff;
+  const rightHeadToHead = -h2h.aDiff;
 
   const leftKey = {
     headToHead: leftHeadToHead,
@@ -109,43 +136,31 @@ function compareTwoTeamTie(left, right, matches, canRequirePlayoff) {
   return ordered.map((item) => ({ ...item, needsPlayoff: false }));
 }
 
-function createMiniTable(group, matches) {
-  const teamSet = new Set(group.map((item) => item.team));
-  const miniStats = new Map(group.map((item) => [item.team, createTeamStats(item.team)]));
+// 三队及以上同分：不再拿整组凑一张迷你榜（那样交手场次多的队天然占便宜），
+// 改为两两比较——两支队之间谁在直接对话里占优谁在前，从没打过的才退回整体净胜球。
+// 用「康奈尔得分」累计每队在两两比较里赢了几对、输了几对，天然能处理 A>B>C>A 这种成环的情况；
+// 得分相同的再用整体数据（净胜球 / 进球 / 公平竞赛 / 队名）兜底，保证结果稳定。
+function pairwiseOrder(group, matches) {
+  const tally = new Map(group.map((item) => [item.team, 0]));
 
-  for (const match of matches) {
-    if (!match.isPlayed) {
-      continue;
+  for (const left of group) {
+    for (const right of group) {
+      if (left === right) continue;
+      const sign = pairSign(left, right, matches);
+      if (sign < 0) tally.set(left.team, tally.get(left.team) + 1);
+      else if (sign > 0) tally.set(left.team, tally.get(left.team) - 1);
     }
-    if (!teamSet.has(match.homeTeam) || !teamSet.has(match.awayTeam)) {
-      continue;
-    }
-
-    miniStats.set(
-      match.homeTeam,
-      updateStats(miniStats.get(match.homeTeam), match.homeGoals, match.awayGoals, match.homeCards)
-    );
-    miniStats.set(
-      match.awayTeam,
-      updateStats(miniStats.get(match.awayTeam), match.awayGoals, match.homeGoals, match.awayCards)
-    );
   }
 
-  return miniStats;
-}
-
-function compareMultiTeamTie(left, right, miniStats) {
-  const leftMini = miniStats.get(left.team);
-  const rightMini = miniStats.get(right.team);
-
-  return (
-    rightMini.points - leftMini.points ||
-    rightMini.goalDifference - leftMini.goalDifference ||
-    right.goalDifference - left.goalDifference ||
-    right.goalsFor - left.goalsFor ||
-    left.fairPlayPoints - right.fairPlayPoints ||
-    left.team.localeCompare(right.team, 'zh-Hans-CN')
-  );
+  return group
+    .slice()
+    .sort((left, right) => {
+      const scoreDiff = tally.get(right.team) - tally.get(left.team);
+      if (scoreDiff !== 0) return scoreDiff;
+      const sign = pairSign(left, right, matches);
+      if (sign !== 0) return sign;
+      return compareOverall(left, right);
+    });
 }
 
 function markIfFullyTied(items, canRequirePlayoff) {
@@ -166,23 +181,53 @@ function markIfFullyTied(items, canRequirePlayoff) {
   return items.map((item) => ({ ...item, needsPlayoff: false }));
 }
 
-export function computeStandings(config, matches) {
+// 每队的「最近 count 场」：先按场次排出该队自己的比赛，再取最后 count 场。
+function recentTeamMatches(matches, team, count) {
+  return matches
+    .filter((match) => match?.isPlayed && (match.homeTeam === team || match.awayTeam === team))
+    .slice()
+    .sort((left, right) => Number(left.matchNumber ?? 0) - Number(right.matchNumber ?? 0))
+    .slice(-count);
+}
+
+// 积分榜。默认统计全部已结算比赛；options 可指定只看主场 / 客场，或只看每队最近若干场。
+export function computeStandings(config, matches, options = {}) {
   const teams = [...config.teamsA, ...config.teamsB];
   const stats = new Map(teams.map((team) => [team, createTeamStats(team)]));
+  const side = options.side === 'home' || options.side === 'away' ? options.side : null;
+  const recent = Number.isFinite(options.recent) && options.recent > 0 ? Math.floor(options.recent) : null;
 
-  for (const match of matches) {
-    if (!match.isPlayed) {
-      continue;
+  const addToTeam = (team, forGoals, againstGoals, cards) => {
+    stats.set(team, updateStats(stats.get(team), forGoals, againstGoals, cards));
+  };
+
+  if (recent) {
+    for (const team of teams) {
+      let teamStats = createTeamStats(team);
+      for (const match of recentTeamMatches(matches, team, recent)) {
+        const isHome = match.homeTeam === team;
+        teamStats = updateStats(
+          teamStats,
+          isHome ? match.homeGoals : match.awayGoals,
+          isHome ? match.awayGoals : match.homeGoals,
+          isHome ? match.homeCards : match.awayCards
+        );
+      }
+      stats.set(team, teamStats);
     }
-
-    stats.set(
-      match.homeTeam,
-      updateStats(stats.get(match.homeTeam), match.homeGoals, match.awayGoals, match.homeCards)
-    );
-    stats.set(
-      match.awayTeam,
-      updateStats(stats.get(match.awayTeam), match.awayGoals, match.homeGoals, match.awayCards)
-    );
+  } else {
+    for (const match of matches) {
+      if (!match.isPlayed) {
+        continue;
+      }
+      // 主 / 客场榜只把「作为该方出场」的那一侧计入，另一队这一场不计。
+      if (!side || side === 'home') {
+        addToTeam(match.homeTeam, match.homeGoals, match.awayGoals, match.homeCards);
+      }
+      if (!side || side === 'away') {
+        addToTeam(match.awayTeam, match.awayGoals, match.homeGoals, match.awayCards);
+      }
+    }
   }
 
   return [...stats.values()];
@@ -214,8 +259,8 @@ export function computeRankProgression(config, matches, team) {
   return progression;
 }
 
-// 同分集团：积分相同的球队归成一组，附上它们「相互之间」的迷你积分榜，
-// 积分榜视图可以展开它，一眼看清同分时谁凭什么排在前面。
+// 同分集团：积分相同的球队归成一组，并附上它们「两两之间」的直接交手记录，
+// 积分榜视图可以展开它，看清同分时到底是靠哪几场直接对话（或净胜球）分出的先后。
 export function computeTieGroups(config, matches) {
   const ranked = rankTeams(config, matches);
   const groups = [];
@@ -238,17 +283,34 @@ export function computeTieGroups(config, matches) {
       continue;
     }
 
-    const miniStats = createMiniTable(members, matches);
-    const rows = members.map((item) => ({ ...miniStats.get(item.team), rank: item.rank }));
+    const rows = members.map((item) => ({
+      ...item,
+      versus: members
+        .filter((other) => other.team !== item.team)
+        .map((other) => {
+          const h2h = headToHeadRecord(item.team, other.team, matches);
+          return {
+            team: other.team,
+            played: h2h.played,
+            wins: h2h.aWins,
+            draws: h2h.draws,
+            losses: h2h.bWins,
+            goalDifference: h2h.aDiff,
+          };
+        }),
+    }));
     groups.push({ points, teams: members.map((item) => item.team), rows });
   }
 
   return groups;
 }
 
-export function rankTeams(config, matches) {
-  const standings = computeStandings(config, matches);
+// 排名。默认按积分 → 相互战绩 → 净胜球…；派生榜（主/客/近十场）不套用相互战绩，
+// 因为那些榜的比较口径本身就变了，强行拿全场交手来比只会失真，于是退回整体数据。
+export function rankTeams(config, matches, options = {}) {
+  const standings = computeStandings(config, matches, options);
   const ordered = standings.slice().sort(compareOverall);
+  const useHeadToHead = !options.side && !options.recent;
   const result = [];
   const isSeasonComplete = matches.length > 0 && matches.every((match) => match.isPlayed);
   let index = 0;
@@ -270,7 +332,7 @@ export function rankTeams(config, matches) {
       continue;
     }
 
-    if (group.length === 2) {
+    if (useHeadToHead && group.length === 2) {
       const resolved = compareTwoTeamTie(group[0], group[1], matches, isSeasonComplete);
       for (const item of resolved) {
         result.push({ ...item, rank });
@@ -279,8 +341,9 @@ export function rankTeams(config, matches) {
       continue;
     }
 
-    const miniStats = createMiniTable(group, matches);
-    const resolved = group.slice().sort((left, right) => compareMultiTeamTie(left, right, miniStats));
+    const resolved = useHeadToHead
+      ? pairwiseOrder(group, matches)
+      : group.slice().sort(compareOverall);
     const flagged = markIfFullyTied(resolved, isSeasonComplete);
     for (const item of flagged) {
       result.push({ ...item, rank });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearState, loadState, parseBackup, saveState, serializeState, updateAwards, updateMatch } from '../src/store.js';
+import { clearState, loadState, parseBackup, renamePlayer, saveState, serializeState, updateAwards, updateMatch } from '../src/store.js';
 import { STATE_KEY } from '../src/schedule.js';
 
 beforeEach(() => {
@@ -131,6 +131,79 @@ describe('store', () => {
     global.window.localStorage.setItem(STATE_KEY, 'x');
     clearState();
     expect(loadState()).toBeNull();
+  });
+});
+
+describe('renamePlayer', () => {
+  const player = '维尼修斯';
+  const renamed = '小熊';
+
+  it('rewrites every record of the player on the given team but not the other team', () => {
+    const original = {
+      version: 1,
+      config: {},
+      matches: [{
+        id: 'm-1',
+        round: 1,
+        matchNumber: 1,
+        homeTeam: '皇家马德里',
+        awayTeam: '巴塞罗那',
+        homeScorers: [{ name: player, count: 1 }],
+        awayScorers: [{ name: player, count: 1 }],
+        homeAssists: [{ name: player, count: 1 }],
+        awayAssists: [{ name: player, count: 1 }],
+        homePlayerCards: [{ name: player, yellow: 1, red: 0 }],
+        awayPlayerCards: [{ name: player, yellow: 0, red: 1 }],
+        mvp: { name: player, team: '皇家马德里', score: 8.5 },
+      }],
+    };
+
+    const next = renamePlayer(original, '皇家马德里', player, renamed);
+    expect(next).not.toBe(original);
+    expect(next.matches[0]).not.toBe(original.matches[0]);
+
+    expect(next.matches[0].homeScorers[0].name).toBe(renamed);
+    expect(next.matches[0].homeAssists[0].name).toBe(renamed);
+    expect(next.matches[0].homePlayerCards[0].name).toBe(renamed);
+    expect(next.matches[0].mvp).toEqual({ name: renamed, team: '皇家马德里', score: 8.5 });
+
+    expect(next.matches[0].awayScorers[0].name).toBe(player);
+    expect(next.matches[0].awayAssists[0].name).toBe(player);
+    expect(next.matches[0].awayPlayerCards[0].name).toBe(player);
+
+    expect(original.matches[0].homeScorers[0].name).toBe(player);
+  });
+
+  it('leaves a same-named player of another team and its MVP untouched', () => {
+    const state = {
+      version: 1,
+      config: {},
+      matches: [{
+        id: 'm-2',
+        homeTeam: '拜仁慕尼黑',
+        awayTeam: '皇家马德里',
+        homeScorers: [{ name: player, count: 1 }],
+        awayScorers: [{ name: player, count: 1 }],
+        homeAssists: [{ name: player, count: 1 }],
+        awayAssists: [{ name: player, count: 1 }],
+        homePlayerCards: [{ name: player, yellow: 1, red: 0 }],
+        awayPlayerCards: [{ name: player, yellow: 1, red: 0 }],
+        mvp: { name: player, team: '拜仁慕尼黑', score: 8.5 },
+      }],
+    };
+
+    const next = renamePlayer(state, '皇家马德里', player, renamed);
+    expect(next.matches[0].awayScorers[0].name).toBe(renamed);
+    expect(next.matches[0].homeScorers[0].name).toBe(player);
+    expect(next.matches[0].mvp.name).toBe(player);
+  });
+
+  it('returns the same state for no-op renames', () => {
+    const state = { version: 1, config: {}, matches: [] };
+    expect(renamePlayer(state, '皇家马德里', player, player)).toBe(state);
+    expect(renamePlayer(state, '皇家马德里', player, '   ')).toBe(state);
+    expect(renamePlayer(state, '', player, renamed)).toBe(state);
+    expect(renamePlayer(state, '皇家马德里', '', renamed)).toBe(state);
   });
 });
 

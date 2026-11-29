@@ -3,20 +3,49 @@ import { teamRowClass } from '../teams.js';
 
 const RESULT_CLASS = { 胜: 'success', 负: 'error', 平: 'warning' };
 
-function statTiles(detail) {
+function heroStat(value, label, extra = '') {
+  return el('div', { className: `hero-stat ${extra}`.trim() }, [
+    el('span', { className: 'stat-value', text: String(value) }),
+    el('span', { className: 'stat-label', text: label }),
+  ]);
+}
+
+function metaChip(label, value) {
+  return el('span', { className: 'hero-meta-chip' }, [
+    el('span', { className: 'hero-meta-label', text: label }),
+    el('span', { className: 'hero-meta-value', text: String(value) }),
+  ]);
+}
+
+// 球员页顶栏：一张干净的个人档案卡，只把四个核心数字放大，其余放在一行小信息里。
+function playerHero(detail) {
+  const appearances = detail.appearances ?? detail.matches.length;
+  const suspensions = detail.suspensions ?? 0;
+  const involvements = detail.goalInvolvements ?? detail.goals + detail.assists;
   const average = detail.mvpCount > 0 ? detail.averageScore.toFixed(2) : '—';
-  return [
-    ['出场', detail.appearances ?? detail.matches.length, 'stat-tile-apps'],
-    ['停赛', detail.suspensions ?? 0, 'stat-tile-suspension'],
-    ['进球', detail.goals, 'stat-tile-goals'],
-    ['助攻', detail.assists, 'stat-tile-assists'],
-    ['参与进球', detail.goalInvolvements ?? detail.goals + detail.assists, 'stat-tile-involvements'],
-    ['MVP 场次', detail.mvpCount, 'stat-tile-mvp'],
-    ['MVP 平均分', average, 'stat-tile-rating'],
-    ['黄牌', detail.yellowCards ?? 0, 'stat-tile-yellow'],
-    ['红牌', detail.redCards ?? 0, 'stat-tile-red'],
-    ['待停赛', detail.pendingSuspension ?? 0, 'stat-tile-suspension'],
-  ];
+
+  return el('div', { className: 'panel player-hero' }, [
+    el('div', { className: 'player-hero-top' }, [
+      el('div', { className: 'player-hero-id' }, [
+        el('h2', { text: detail.name }),
+        el('div', { className: 'player-hero-team' }, [teamCell(detail.team)]),
+      ]),
+      el('div', { className: 'player-hero-stats' }, [
+        heroStat(appearances, '出场', 'is-apps'),
+        heroStat(detail.goals, '进球', 'is-goals'),
+        heroStat(detail.assists, '助攻', 'is-assists'),
+        heroStat(detail.mvpCount, 'MVP 场次', 'is-mvp'),
+      ]),
+    ]),
+    el('div', { className: 'player-hero-meta' }, [
+      metaChip('参与进球', involvements),
+      metaChip('MVP 平均分', average),
+      metaChip('黄牌', detail.yellowCards ?? 0),
+      metaChip('红牌', detail.redCards ?? 0),
+      metaChip('停赛', suspensions),
+      metaChip('待停赛', detail.pendingSuspension ?? 0),
+    ]),
+  ]);
 }
 
 function matchRow(line) {
@@ -43,19 +72,9 @@ function matchRow(line) {
 
 export function renderPlayerDetailView(detail) {
   return el('div', { className: 'player-detail' }, [
-    el('div', { className: 'panel player-detail-head' }, [
-      el('h2', { text: detail.name }),
-      el('div', { className: 'player-detail-team' }, [teamCell(detail.team)]),
-    ]),
-    el('div', { className: 'stat-grid' }, statTiles(detail).map(([label, value, extra]) =>
-      el('div', { className: `stat-tile ${extra}` }, [
-        el('div', { className: 'stat-value', text: String(value) }),
-        el('div', { className: 'stat-label', text: label }),
-      ])
-    )),
+    playerHero(detail),
     el('div', { className: 'panel' }, [
       el('h3', { text: '赛季出场明细' }),
-      el('p', { className: 'muted', text: '列出该球员所在球队本赛季已完成的全部比赛。灰色行表示该场没有进球、助攻、牌务或 MVP 记录；停赛的场次不计入出场次数。' }),
       detail.matches.length
         ? el('div', { className: 'table-wrap' }, [
             el('table', { className: 'match-log' }, [

@@ -190,18 +190,40 @@ function positionBlurb(rank, totalTeams) {
   return '身处下游';
 }
 
-// 把「处境描述」和「后半句」缝起来；没有处境就只用后半句，免得开头多一个逗号。
-function withBlurb(blurb, tail) {
-  return blurb ? `${blurb}，${tail}` : tail;
-}
-
 // 连胜 / 不败这类「往上走」的描述：结合当前名次和这段状态带来多少攀升，写得更带劲。
 function risingBlurb(rank, climbed, totalTeams) {
   if (rank === 1) return '一路高歌，榜首越坐越稳';
   if (rank <= 3) return '气势如虹，正朝冠军发起冲击';
   if (climbed >= 3) return `后来居上，一路攀升到第 ${rank}`;
+  const lower = Number.isFinite(rank) && rank > totalTeams / 2 + 1;
+  if (lower) return '排名还在下游，但这段连胜让球队看到了往上爬的希望';
   const where = positionBlurb(rank, totalTeams);
   return where ? `${where}，状态正热` : '状态正热，谁来都挡不住';
+}
+
+// 不败 / 不胜 / 连败的收尾：按当前名次写，避免出现「身处下游却天下无敌」这种自相矛盾的话。
+function streakDetail(kind, rank, totalTeams) {
+  const isLeader = rank === 1;
+  const isTop = Number.isFinite(rank) && rank <= 3;
+  const isLower = Number.isFinite(rank) && rank > totalTeams / 2 + 1;
+
+  if (kind === 'unbeaten') {
+    if (isLeader) return '榜首位置岿然不动，这波不败让身后的追兵看不到机会';
+    if (isTop) return '争冠集团里最硬的一块盾，谁碰上他们都得先掂量掂量';
+    if (isLower) return '排名还在下游，但这几场硬是没人能拿下他们';
+    return '比赛中游越站越稳，想赢他们得先过自己这一关';
+  }
+  if (kind === 'winless') {
+    if (isLeader || isTop) return '争冠路上突然断电，连续失分让领先优势一点点缩水';
+    if (isLower) return '身处下游，这波不胜把球队按在了泥里，急需一场胜利止血';
+    return '迟迟等不来一场胜利，正被身边的中游球队一点点甩开';
+  }
+  if (kind === 'loss') {
+    if (isLeader || isTop) return '榜首开始松动，这一串连败来得不是时候';
+    if (isLower) return '身处下游又吞下连败，处境雪上加霜';
+    return '连败把球队从舒适区拽了出来，士气正往下掉';
+  }
+  return '';
 }
 
 // 连续场次 → 稀有度：thresholds 给了 rare/epic/legend 的下限。
@@ -577,7 +599,7 @@ function teamItems(played, config) {
         icon: '🛡️',
         tier: tierForStreak(unbeaten, { rare: 4, epic: 6, legend: 8 }),
         title: `${team} 已 ${unbeaten} 场不败`,
-        detail: withBlurb(positionBlurb(rankNow, totalTeams), '金身不破，谁都奈何不了他们'),
+        detail: streakDetail('unbeaten', rankNow, totalTeams),
         metric: unbeaten,
         teams: [team],
         round,
@@ -592,7 +614,7 @@ function teamItems(played, config) {
         icon: '😰',
         tier: tierForStreak(winless, { rare: 4, epic: 6, legend: 8 }),
         title: `${team} 已经 ${winless} 场不胜`,
-        detail: withBlurb(positionBlurb(rankNow, totalTeams), '急需一场胜利止住颓势'),
+        detail: streakDetail('winless', rankNow, totalTeams),
         metric: winless,
         teams: [team],
         round,
@@ -607,7 +629,7 @@ function teamItems(played, config) {
         icon: '💧',
         tier: tierForStreak(lossStreak, { rare: 3, epic: 4, legend: 5 }),
         title: `${team} 遭遇 ${lossStreak} 连败`,
-        detail: withBlurb(positionBlurb(rankNow, totalTeams), '更衣室气氛跌到冰点'),
+        detail: streakDetail('loss', rankNow, totalTeams),
         metric: lossStreak,
         teams: [team],
         round,

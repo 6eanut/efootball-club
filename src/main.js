@@ -1,7 +1,7 @@
 import { computeTeamDiscipline, getSuspensionsBeforeMatch } from './discipline.js';
 import { createInitialState } from './schedule.js';
 import { collectKnownPlayers, computeLeaders, computePlayerDetail, computePlayerStats, computeTeamLeaders } from './leaders.js';
-import { clearState, loadState, parseBackup, saveState, serializeState, updateAwards, updateMatch } from './store.js';
+import { clearState, loadState, parseBackup, renamePlayer, saveState, serializeState, updateMatch } from './store.js';
 import { clear, el } from './ui.js';
 import { fadeIn } from './animate.js';
 import { showToast } from './toast.js';
@@ -15,6 +15,7 @@ import { renderNewsView } from './views/news.js';
 import { renderAwardsView } from './views/awards.js';
 import { renderTeamDetailView } from './views/teamDetail.js';
 import { renderPlayerDetailView } from './views/playerDetail.js';
+import { renderMatchReportView } from './views/matchReport.js';
 import { renderArchiveView } from './views/archive.js';
 import { openMatchForm } from './views/matchForm.js';
 import { addSeason, buildSeasonRecord, loadWorld, makeSeasonId, mergeSeasons, parseWorldBackup, previousCoaches, removeSeason, saveWorld, worldStats } from './coaches.js';
@@ -23,7 +24,7 @@ import { computeTeamForm, computeTeamFormMap, computeUpcomingFixtures } from './
 import { computeHeadToHead } from './h2h.js';
 import { computeNews } from './news.js';
 import { computeOdds } from './odds.js';
-import { buildAwardSummary, isSeasonFinished, normalizeAwardSettings, validateAwardSettings } from './awards.js';
+import { buildAwardSummary, isSeasonFinished } from './awards.js';
 
 const app = document.querySelector('#app');
 let activeTab = 'dashboard';
@@ -180,6 +181,26 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+// 战报入口：赛程、球队近期战绩、历史交锋、录入界面的历史交锋都能点进来。
+function openMatchReport(matchId, { allowEdit = true } = {}) {
+  const match = state.matches.find((item) => item.id === matchId);
+  if (!match) {
+    return;
+  }
+  pushModal({
+    ariaLabel: '比赛战报',
+    content: () => renderMatchReportView(match, {
+      ownerByTeam: buildOwnerMap(state.config),
+      onEdit: allowEdit
+        ? (target) => {
+            closeTop();
+            openEditor(target);
+          }
+        : null,
+    }),
+  });
+}
+
 function openEditor(match) {
   pushModal({
     ariaLabel: '录入比分',
@@ -187,6 +208,7 @@ function openEditor(match) {
       knownPlayers: collectKnownPlayers(state.matches),
       suspensions: getSuspensionsBeforeMatch(state.matches, match),
       h2h: computeHeadToHead(state.matches, match),
+      onMatchClick: (matchId) => openMatchReport(matchId, { allowEdit: false }),
       onSave: (nextMatch) => {
         const nextState = updateMatch(state, match.id, () => nextMatch);
         if (isSeasonFinished(nextState.matches)) {
@@ -212,8 +234,54 @@ function openTeamDetail(team) {
       progression: computeRankProgression(state.config, state.matches, team),
       totalTeams: state.config.teamsA.length + state.config.teamsB.length,
       discipline: computeTeamDiscipline(state.matches, team),
+      onMatchClick: (matchId) => openMatchReport(matchId),
     }),
   });
+}
+
+// 球员改名：三张榜单上都能触发，改名后同步刷新该队所有比赛里的记录。
+function openRenamePlayer(player) {
+  let value = player.name;
+  const input = el('input', { type: 'text', value: player.name });
+  const errorBox = el('div', { className: 'error' });
+  input.addEventListener('input', (event) => {
+    value = event.target.value;
+  });
+
+  const form = el('div', { className: 'panel rename-form' }, [
+    el('h3', { text: `给 ${player.team} 的球员改名` }),
+    el('p', { className: 'muted', text: '改名会同步更新这名球员在所有已记录比赛里的进球、助攻、牌务和全场最佳。' }),
+    el('label', { className: 'field' }, [
+      el('span', { text: '新名字' }),
+      input,
+    ]),
+    errorBox,
+    el('div', { className: 'toolbar' }, [
+      el('button', {
+        className: 'button primary',
+        type: 'button',
+        text: '确认改名',
+        onClick: () => {
+          const next = value.trim();
+          if (!next) {
+            errorBox.textContent = '名字不能为空';
+            return;
+          }
+          if (next === player.name) {
+            closeTop();
+            return;
+          }
+          closeTop();
+          if (persist(renamePlayer(state, player.team, player.name, next))) {
+            showToast(`已把 ${player.name} 改名为 ${next}`);
+          }
+        },
+      }),
+      el('button', { className: 'button', type: 'button', text: '取消', onClick: () => closeTop() }),
+    ]),
+  ]);
+
+  pushModal({ ariaLabel: '球员改名', content: () => form });
 }
 
 function openPlayerDetail(player) {
@@ -441,33 +509,36 @@ function renderLeague() {
           h2h: computeHeadToHead(state.matches, nextMatch),
           homeForm: computeTeamForm(state.matches, nextMatch.homeTeam, 5),
           awayForm: computeTeamForm(state.matches, nextMatch.awayTeam, 5),
+          onMatchClick: (matchId) => openMatchReport(matchId),
         }
       : {}),
-    schedule: () => renderScheduleView(state.matches, openEditor, ownerByTeam),
+    schedule: () => renderScheduleView(state.matches, openEditor, ownerByTeam, (match) => openMatchReport(match.id)),
     standings: () => renderStandingsView(rankedTeams, openTeamDetail, {
       formByTeam,
       ownerByTeam,
-      tieGroups: computeTieGroups(state.config, state.matches),
-    }),
-    leaders: () => renderLeadersView(leaders, openPlayerDetail),
-    news: () => renderNewsView({ news, odds, playedCount }),
-    awards: () => renderAwardsView({
-      seasonFinished,
-      summary,
-      settings: state.awards,
-      players: playerStats,
-      onSave: (settings) => {
-        const normalized = normalizeAwardSettings(settings);
-        const error = validateAwardSettings(normalized, [...state.config.teamsA, ...state.config.teamsB]);
-        if (error) {
-          window.alert(error);
-          return;
-        }
-        if (persist(updateAwards(state, normalized))) {
-          showToast('已评出 FMVP');
-        }
+      tables: {
+        overall: { label: '总积分榜', ranked: rankedTeams, tieGroups: computeTieGroups(state.config, state.matches) },
+        home: { label: '主场积分榜', ranked: rankTeams(state.config, state.matches, { side: 'home' }) },
+        away: { label: '客场积分榜', ranked: rankTeams(state.config, state.matches, { side: 'away' }) },
+        recent: { label: '近十场积分榜', ranked: rankTeams(state.config, state.matches, { recent: 10 }) },
       },
     }),
+    leaders: () => renderLeadersView(leaders, openPlayerDetail, openRenamePlayer),
+    news: () => renderNewsView({ news, odds, playedCount }),
+    awards: () => {
+      const championTeam = rankedTeams[0]?.team;
+      const championProgression = championTeam
+        ? computeRankProgression(state.config, state.matches, championTeam)
+        : [];
+      return renderAwardsView({
+        seasonFinished,
+        summary,
+        players: playerStats,
+        rankedTeams,
+        championProgression,
+        totalTeams: state.config.teamsA.length + state.config.teamsB.length,
+      });
+    },
   };
 
   const content = activeTab === 'dashboard'

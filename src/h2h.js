@@ -31,6 +31,7 @@ function buildMeeting(match, teamHome) {
   const forHome = isHomeFirst ? match.homeGoals : match.awayGoals;
   const forAway = isHomeFirst ? match.awayGoals : match.homeGoals;
   return {
+    id: match.id,
     matchNumber: match.matchNumber,
     round: match.round,
     homeTeam: match.homeTeam,

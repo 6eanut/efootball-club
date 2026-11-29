@@ -29,12 +29,12 @@ function buildPrizeInputs(prizes, onChange) {
     ['季军奖金', 'thirdPlace'],
     ['射手王奖金', 'topScorer'],
     ['助攻王奖金', 'topAssist'],
-    ['FMVP 奖金', 'fmvp'],
+    ['金球奖奖金', 'fmvp'],
   ];
 
   return el('div', { className: 'panel' }, [
     el('h3', { text: '赛后奖金设置' }),
-    el('p', { className: 'muted', text: '这里先录入奖金金额，赛季结束后再选择 FMVP 球员。' }),
+    el('p', { className: 'muted', text: '这里先录入奖金金额，赛季结束后系统自动评出金球奖球员。' }),
     el('div', { className: 'award-input-grid' }, fields.map(([label, key]) =>
       el('label', { className: 'field' }, [
         el('span', { text: label }),

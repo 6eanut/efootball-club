@@ -159,12 +159,12 @@ function teamHonorTag(row) {
   return null;
 }
 
-// 队内球员奖项也是这支队的荣誉：金靴 / 助攻王 / FMVP，用图标低调挂在队名后面。
+// 队内球员奖项也是这支队的荣誉：金靴 / 助攻王 / 金球奖，用图标低调挂在队名后面。
 function awardMarks(row) {
   const marks = [];
   if (row.goldenBoot) marks.push(['👟', '金靴']);
   if (row.assistCrown) marks.push(['🎯', '助攻王']);
-  if (row.fmvp) marks.push(['⭐', 'FMVP']);
+  if (row.fmvp) marks.push(['⭐', '金球奖']);
   if (marks.length === 0) {
     return null;
   }
@@ -236,7 +236,7 @@ function clubHonors(club) {
     ['third', '🥉', '季军'],
     ['goldenBoot', '👟', '金靴'],
     ['assistCrown', '🎯', '助攻王'],
-    ['fmvp', '⭐', 'FMVP'],
+    ['fmvp', '⭐', '金球奖'],
   ];
   const tags = defs
     .filter(([key]) => (club.honors[key] ?? []).length > 0)
@@ -374,7 +374,7 @@ function standingsBlock(season) {
 }
 
 // 赛季卡片：折叠块。summary 上只放「第几赛季 + 冠军 + 结算进度」，
-// 前三、金靴 / 助攻王 / FMVP 与整张积分榜都收进 body，赛季再多也不用一路往下翻。
+// 前三、金靴 / 助攻王 / 金球奖与整张积分榜都收进 body，赛季再多也不用一路往下翻。
 function seasonCard(season, handlers) {
   const champion = season.awards.champion;
   const podium = season.awards.podium ?? [];
@@ -424,7 +424,7 @@ function seasonCard(season, handlers) {
         third ? chip('🥉', `季军 ${third.team}（${third.coach}）`, third.team) : null,
         boots ? chip('👟', `${boots.name}（${boots.team}，${boots.goals} 球）`, boots.team) : null,
         assists ? chip('🎯', `${assists.name}（${assists.team}，${assists.assists} 次）`, assists.team) : null,
-        fmvp ? chip('⭐', `FMVP ${fmvp.name}（${fmvp.team}，${fmvp.coach}）`, fmvp.team) : null,
+        fmvp ? chip('⭐', `金球奖 ${fmvp.name}（${fmvp.team}，${fmvp.coach}）`, fmvp.team) : null,
       ]),
       el('div', { className: 'arc-meta-row' }, [
         el('span', { className: 'arc-meta-item' }, [

@@ -30,29 +30,13 @@ export function isSeasonFinished(matches) {
   return matches.length > 0 && matches.every((match) => match.isPlayed);
 }
 
-export function validateAwardSettings(settings, allowedTeams = [], { requireSelection = true } = {}) {
+export function validateAwardSettings(settings) {
   const prizeKeys = ['firstPlace', 'secondPlace', 'thirdPlace', 'topScorer', 'topAssist', 'fmvp'];
   for (const key of prizeKeys) {
     if (!isNonNegativeInteger(Number(settings?.[key]))) {
       return `${key} 奖金必须是非负整数元`;
     }
   }
-
-  const fmvpPlayerName = normalizeText(settings?.fmvpPlayerName);
-  const fmvpTeam = normalizeText(settings?.fmvpTeam);
-
-  if (requireSelection) {
-    if (!fmvpPlayerName) {
-      return 'FMVP 球员姓名不能为空';
-    }
-    if (!fmvpTeam) {
-      return 'FMVP 球队不能为空';
-    }
-    if (allowedTeams.length > 0 && !allowedTeams.includes(fmvpTeam)) {
-      return 'FMVP 球队必须属于当前赛季';
-    }
-  }
-
   return null;
 }
 
@@ -83,6 +67,13 @@ export function buildAwardSummary(awardSettings, { rankedTeams, playerStats }) {
   const scorerWinners = getWinners(eligibleScorers, sortByScorer, 'goals', 'assists');
   const assistWinners = getWinners(eligibleAssisters, sortByAssister, 'assists', 'goals');
 
+  // 金球奖不再手动评选：直接颁给本赛季当选全场最佳次数最多的球员。
+  // 若本赛季没有任何 MVP 记录，才退回存档里旧的手动选择（兼容老备份与测试）。
+  const goldenBall = pickGoldenBall(playerStats);
+  const fmvp = goldenBall
+    ? { name: goldenBall.name, team: goldenBall.team, prize: prizes.fmvp }
+    : { name: prizes.fmvpPlayerName, team: prizes.fmvpTeam, prize: prizes.fmvp };
+
   return {
     podium,
     topScorer: {
@@ -93,12 +84,23 @@ export function buildAwardSummary(awardSettings, { rankedTeams, playerStats }) {
       prize: prizes.topAssist,
       winners: assistWinners,
     },
-    fmvp: {
-      name: prizes.fmvpPlayerName,
-      team: prizes.fmvpTeam,
-      prize: prizes.fmvp,
-    },
+    fmvp,
   };
+}
+
+// 金球奖得主：MVP 次数最多者优先，次数相同再看 MVP 总分、进球、助攻，最后按姓名稳定排序。
+function pickGoldenBall(playerStats) {
+  const eligible = playerStats.filter((item) => Number(item.mvpCount) > 0);
+  if (eligible.length === 0) {
+    return null;
+  }
+  return [...eligible].sort((left, right) =>
+    Number(right.mvpCount ?? 0) - Number(left.mvpCount ?? 0) ||
+    Number(right.mvpScoreTotal ?? 0) - Number(left.mvpScoreTotal ?? 0) ||
+    Number(right.goals ?? 0) - Number(left.goals ?? 0) ||
+    Number(right.assists ?? 0) - Number(left.assists ?? 0) ||
+    left.name.localeCompare(right.name, 'zh-Hans-CN')
+  )[0];
 }
 
 export function buildSeasonAwards(state, rankedTeams) {

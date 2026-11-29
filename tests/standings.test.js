@@ -135,7 +135,7 @@ describe('rankTeams', () => {
 });
 
 describe('computeTieGroups', () => {
-  it('groups equal-points teams and builds a head-to-head mini table', () => {
+  it('groups equal-points teams and records their pairwise meetings', () => {
     const groups = computeTieGroups(
       { teamsA: ['A', 'B'], teamsB: ['C', 'D'] },
       [
@@ -152,12 +152,15 @@ describe('computeTieGroups', () => {
     const group = groups[0];
     expect(group.points).toBe(6);
     expect(group.teams).toEqual(['A', 'B', 'C']);
-    // 迷你表只看相互交手：三队各拿 3 分，靠相互净胜球分出 A(+1) > B(0) > C(-1)。
+    // 两两比较：每组附带每队对其余对手的直接交手记录。
     expect(group.rows.map((row) => row.team)).toEqual(['A', 'B', 'C']);
-    expect(group.rows.every((row) => row.played === 2 && row.points === 3)).toBe(true);
-    expect(group.rows.map((row) => row.goalDifference)).toEqual([1, 0, -1]);
-    // 名次沿用官方排名。
     expect(group.rows.map((row) => row.rank)).toEqual([1, 2, 3]);
+    expect(group.rows.every((row) => row.versus.length === 2 && row.versus.every((item) => item.played === 1))).toBe(true);
+    // A 2:0 胜 B、0:1 负 C，直接对话一胜一负。
+    const aVsB = group.rows[0].versus.find((item) => item.team === 'B');
+    const aVsC = group.rows[0].versus.find((item) => item.team === 'C');
+    expect(aVsB).toMatchObject({ played: 1, wins: 1, draws: 0, losses: 0, goalDifference: 2 });
+    expect(aVsC).toMatchObject({ played: 1, wins: 0, draws: 0, losses: 1, goalDifference: -1 });
   });
 
   it('keeps a two-team tiebreak in its official order', () => {

@@ -4194,3 +4194,723 @@ tbody tr.row-medal-bronze {
     padding: 18px;
   }
 }
+
+/* ---------- 积分榜维度切换 ---------- */
+
+.standings-modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+}
+
+.segment {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segment:hover {
+  color: var(--text);
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.segment.is-active {
+  color: #fff;
+  background: var(--primary);
+  box-shadow: 0 2px 6px rgba(37, 87, 214, 0.32);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.standings-host {
+  display: block;
+}
+
+/* 同分两两比较表 */
+.tie-pair-table {
+  min-width: 560px;
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tie-pair-table th,
+.tie-pair-table td {
+  padding: 6px 10px;
+}
+
+.tie-pair-table .tie-vs {
+  width: 26px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tie-edge-cell {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ---------- 可点击的赛果行 ---------- */
+
+.h2h-meeting.is-clickable,
+.form-row.is-clickable,
+.outcome-cell.is-clickable {
+  cursor: pointer;
+}
+
+.h2h-meeting.is-clickable:hover {
+  border-color: var(--primary);
+  background: var(--primary-weak);
+}
+
+.form-row.is-clickable:hover {
+  background: var(--primary-weak);
+}
+
+.outcome-cell.is-clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+}
+
+/* ---------- 录入比分界面 ---------- */
+
+.match-form-head {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 7%, var(--panel)), var(--panel));
+}
+
+.match-form-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.match-form-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.match-form-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.match-form-side.is-away {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.match-form-side .team-name {
+  min-width: 0;
+}
+
+.match-form-venue {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.match-form-side .team-crest {
+  --s: 34px;
+}
+
+.match-form-vs {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.match-score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.match-score-grid input {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 球员页：个人档案卡 ---------- */
+
+.player-hero {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, var(--panel)), var(--panel) 60%);
+}
+
+.player-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.player-hero-id {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.player-hero-id h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+}
+
+.player-hero-team {
+  display: inline-flex;
+}
+
+.player-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, auto));
+  gap: 8px;
+}
+
+.hero-stat {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 4px 12px;
+  border-left: 1px solid var(--border);
+}
+
+.hero-stat:first-child {
+  border-left: none;
+}
+
+.player-hero .stat-value {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.hero-stat.is-goals .stat-value {
+  color: var(--success);
+}
+
+.hero-stat.is-mvp .stat-value {
+  color: var(--warning);
+}
+
+.player-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.hero-meta-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.hero-meta-label {
+  color: var(--muted);
+}
+
+.hero-meta-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .player-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stat:nth-child(-n + 2) {
+    border-top: none;
+  }
+}
+
+/* 榜单里的改名小按钮 */
+.name-cell-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-rename {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.player-rename:hover,
+.player-rename:focus-visible {
+  opacity: 1;
+  color: var(--primary);
+  background: var(--primary-weak);
+  border-color: var(--border);
+  outline: none;
+}
+
+/* ---------- 比赛战报 ---------- */
+
+.match-report {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-head-meta {
+  display: grid;
+  gap: 4px;
+}
+
+.report-kicker {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-status {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-weak);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.report-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 150% at 50% -20%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 62%),
+    var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.report-side {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.report-venue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.report-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-weight: 900;
+}
+
+.report-team .team-crest {
+  --s: 38px;
+}
+
+.report-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+}
+
+.report-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-score-num {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.report-score-sep {
+  font-size: 24px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.report-score.is-pending {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.report-result {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--primary);
+}
+
+.report-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.report-team-col {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+}
+
+.report-team-col-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.report-team-col-head .team-crest {
+  --s: 26px;
+}
+
+.report-panel {
+  display: grid;
+  gap: 6px;
+}
+
+.report-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.report-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.report-event {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.report-event-count {
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-event.is-card .report-event-count {
+  color: var(--warning);
+}
+
+.report-empty {
+  font-size: 13px;
+}
+
+.report-note {
+  margin: 0;
+  text-align: center;
+}
+
+.report-mvp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(120deg, color-mix(in srgb, #d99a1b 12%, var(--panel)), var(--panel));
+}
+
+.report-mvp.is-empty {
+  background: var(--panel);
+}
+
+.report-mvp-kicker {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff5d6;
+  color: #8a6104;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.report-mvp-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.report-mvp-score {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-mvp-empty {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .report-scoreboard {
+    padding: 16px;
+  }
+
+  .report-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-score-num {
+    font-size: 34px;
+  }
+
+  .match-form-versus {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .match-form-side.is-away {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .match-form-vs {
+    justify-self: center;
+  }
+
+  .standings-modes {
+    width: 100%;
+  }
+}
+
+/* ---------- 颁奖界面：冠军补充信息与可展开卡片 ---------- */
+
+.awards-hero-line {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6f5200;
+  font-variant-numeric: tabular-nums;
+}
+
+.awards-hero-scorer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  color: #6f5200;
+}
+
+.awards-hero-scorer-label {
+  font-weight: 700;
+}
+
+.awards-hero-scorer-name {
+  font-weight: 900;
+  color: #4a3400;
+}
+
+.award-expand {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.award-expand > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.award-expand > summary::-webkit-details-marker {
+  display: none;
+}
+
+.award-expand > summary .tie-caret {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.award-expand[open] > summary .tie-caret {
+  transform: rotate(180deg);
+}
+
+.award-expand-body {
+  padding: 0 20px 18px;
+}
+
+.champion-journey .award-expand-title {
+  font-size: 16px;
+}
+
+.runner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.runner-card > summary {
+  gap: 10px;
+}
+
+.runner-medal {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.runner-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.runner-rank-tag {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.runner-points {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.runner-card > summary .tie-caret {
+  margin-left: 4px;
+}
+
+.runner-line {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.runner-blurb {
+  margin: 0 0 8px;
+  line-height: 1.7;
+}
+
+.runner-scorer {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .runner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

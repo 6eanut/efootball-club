@@ -34,9 +34,13 @@ function formPill(result) {
   return el('span', { className: `form-pill ${result === '胜' ? 'win' : result === '负' ? 'loss' : 'draw'}`, text: result });
 }
 
-function formRows(form = []) {
+function formRows(form = [], onMatchClick = null) {
   return form.map((item) =>
-    el('li', { className: 'form-row' }, [
+    el('li', {
+      className: onMatchClick && item.id ? 'form-row is-clickable' : 'form-row',
+      title: onMatchClick && item.id ? '查看这场比赛的战报' : null,
+      onClick: onMatchClick && item.id ? () => onMatchClick(item.id) : null,
+    }, [
       el('span', { className: 'form-round', text: `第 ${item.round} 轮` }),
       formPill(item.result),
       el('span', { className: 'venue-tag', text: item.isHome ? '主' : '客' }),
@@ -91,12 +95,13 @@ function outcomeBar(summ) {
 }
 
 // 逐场结果色块：一眼看完整个赛季的走势。
-function outcomeStrip(season = []) {
+function outcomeStrip(season = [], onMatchClick = null) {
   return el('div', { className: 'outcome-strip' }, season.map((item) =>
     el('span', {
-      className: `outcome-cell ${item.result === '胜' ? 'win' : item.result === '负' ? 'loss' : 'draw'}`,
+      className: `outcome-cell ${item.result === '胜' ? 'win' : item.result === '负' ? 'loss' : 'draw'}${onMatchClick && item.id ? ' is-clickable' : ''}`,
       title: `第 ${item.round} 轮 ${item.isHome ? '主' : '客'} 对 ${item.opponent} ${item.forGoals}:${item.againstGoals}`,
       text: item.result,
+      onClick: onMatchClick && item.id ? () => onMatchClick(item.id) : null,
     })
   ));
 }
@@ -129,7 +134,7 @@ function seasonStats(season = []) {
   ));
 }
 
-function renderRecentForm(form = []) {
+function renderRecentForm(form = [], onMatchClick = null) {
   if (form.length === 0) {
     return el('div', { className: 'panel form-panel' }, [
       el('h3', {}, [el('span', { className: 'panel-icon', text: '📈' }), el('span', { text: '近期战绩' })]),
@@ -140,12 +145,12 @@ function renderRecentForm(form = []) {
   return el('div', { className: 'panel form-panel' }, [
     el('h3', {}, [el('span', { className: 'panel-icon', text: '📈' }), el('span', { text: `近期战绩（最近 ${form.length} 场）` })]),
     formSummary(summarizeForm(form), '近期'),
-    el('ul', { className: 'form-list' }, formRows(form)),
+    el('ul', { className: 'form-list' }, formRows(form, onMatchClick)),
   ]);
 }
 
 // 球队详情里的「整个赛季」折叠区：排名走势 + 赛季胜负可视化 + 进阶数据 + 全部比赛。
-function renderSeasonPanel(season = [], progression = [], totalTeams = 0) {
+function renderSeasonPanel(season = [], progression = [], totalTeams = 0, onMatchClick = null) {
   const body = [
     el('h4', { text: '排名走势' }),
     renderRankChart(progression, { totalTeams }),
@@ -156,11 +161,11 @@ function renderSeasonPanel(season = [], progression = [], totalTeams = 0) {
     body.push(
       el('h4', { text: '赛季胜负分布' }),
       outcomeBar(summary),
-      outcomeStrip(season),
+      outcomeStrip(season, onMatchClick),
       el('h4', { text: '进阶数据' }),
       seasonStats(season),
       el('h4', { text: '赛季全部比赛' }),
-      el('ul', { className: 'form-list' }, formRows(season)),
+      el('ul', { className: 'form-list' }, formRows(season, onMatchClick)),
     );
   } else {
     body.push(el('p', { className: 'muted', text: '该队还没有已完成的比赛' }));
@@ -252,13 +257,13 @@ export function renderTeamDetailView(team, leaders, onPlayerClick, options = {})
       el('h2', {}, [teamCell(team)]),
       el('p', { className: 'muted', text: '队内球员表现 · 近期状态 · 未来赛程' }),
     ]),
-    renderRecentForm(options.form ?? []),
+    renderRecentForm(options.form ?? [], options.onMatchClick ?? null),
     renderUpcoming(options.upcoming ?? []),
     renderList('队内射手榜', leaders.scorerList, '该队暂无进球', SCORER_COLUMNS, '录入比分后这里会出现队内射手榜', onPlayerClick, { icon: '👟', emptyIcon: '👟' }),
     renderList('队内助攻榜', leaders.assistList, '该队暂无助攻', ASSIST_COLUMNS, '录入助攻后这里会出现队内助攻榜', onPlayerClick, { icon: '🎯', emptyIcon: '🎯' }),
     renderList('队内 MVP 榜', leaders.mvpList ?? [], '该队暂无 MVP', MVP_COLUMNS, '录入比赛 MVP 后这里会出现队内 MVP 榜', onPlayerClick, { icon: '⭐', emptyIcon: '⭐' }),
     renderSharePanel(leaders),
-    renderSeasonPanel(options.season ?? [], options.progression ?? [], options.totalTeams ?? 0),
+    renderSeasonPanel(options.season ?? [], options.progression ?? [], options.totalTeams ?? 0, options.onMatchClick ?? null),
     renderDisciplinePanel(options.discipline ?? []),
   ]);
 }

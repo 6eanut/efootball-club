@@ -273,8 +273,9 @@ export function buildSeasonRecord(state, options = {}) {
     coach: coachOf.get(winner.team) ?? '',
     assists: winner.assists,
   })) : [];
-  const fmvpName = textOf(state.awards?.fmvpPlayerName);
-  const fmvpTeam = textOf(state.awards?.fmvpTeam);
+  // 金球奖自动取 MVP 次数最多者；summary 在无 MVP 记录时会回退到旧的手动选择。
+  const fmvpName = textOf(summary.fmvp?.name);
+  const fmvpTeam = textOf(summary.fmvp?.team);
   const fmvp = complete && fmvpName && fmvpTeam ? { name: fmvpName, team: fmvpTeam, coach: coachOf.get(fmvpTeam) ?? '' } : null;
 
   // 本档每一场已结算的比赛都是教练 A vs 教练 B，直接汇总成教练层面交手。

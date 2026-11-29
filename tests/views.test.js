@@ -112,7 +112,7 @@ describe('view smoke tests', () => {
     expect(textOf(renderStandingsView([], null))).toContain('还没有球队数据');
   });
 
-  it('expands a head-to-head mini table for tied teams', () => {
+  it('expands a pairwise comparison for tied teams', () => {
     const tieConfig = { teamsA: ['甲', '乙'], teamsB: ['丙', '丁'] };
     const tieMatches = [
       fixture('t1', 1, 1, '甲', '乙', 2, 0, true),
@@ -127,27 +127,55 @@ describe('view smoke tests', () => {
       tieGroups: computeTieGroups(tieConfig, tieMatches),
     });
 
-    // 默认收起：没有迷你表，只有一个「同分」开关。
-    expect(textOf(view)).not.toContain('同分球队相互战绩');
+    // 默认收起：没有两两比较表，只有一个「同分」开关。
+    expect(textOf(view)).not.toContain('同分球队两两比较');
     const toggle = view.querySelector('.tie-toggle');
     expect(toggle).not.toBeNull();
 
     toggle.click();
     const text = textOf(view);
-    expect(text).toContain('同分球队相互战绩 · 6 分 · 3 队');
-    expect(view.querySelectorAll('.tie-mini-table').length).toBe(1);
+    expect(text).toContain('同分球队两两比较 · 6 分 · 3 队');
+    expect(view.querySelectorAll('.tie-pair-table').length).toBe(1);
     expect(view.querySelectorAll('.tie-detail-row').length).toBe(1);
 
     // 再点一次收起。
     view.querySelector('.tie-toggle').click();
-    expect(textOf(view)).not.toContain('同分球队相互战绩');
+    expect(textOf(view)).not.toContain('同分球队两两比较');
+  });
+
+  it('renders standings mode tabs and switches tables', () => {
+    const ranked = rankTeams(config, matches);
+    const home = rankTeams(config, matches, { side: 'home' });
+    const away = rankTeams(config, matches, { side: 'away' });
+    const recent = rankTeams(config, matches, { recent: 10 });
+    const view = renderStandingsView(ranked, () => {}, {
+      tables: {
+        overall: { label: '总积分榜', ranked },
+        home: { label: '主场积分榜', ranked: home },
+        away: { label: '客场积分榜', ranked: away },
+        recent: { label: '近十场积分榜', ranked: recent },
+      },
+    });
+
+    const text = textOf(view);
+    expect(text).toContain('总积分榜');
+    expect(text).toContain('主场积分榜');
+    expect(text).toContain('客场积分榜');
+    expect(text).toContain('近十场积分榜');
+    // 近期状态列（近5场）与近十场积分榜是两回事，两者同时存在。
+    expect(text).toContain('近5场');
+
+    // 切到主场榜后表格仍在，且当前标签高亮。
+    const homeTab = view.querySelectorAll('.segment').find((node) => node.textContent.includes('主场积分榜'));
+    homeTab.click();
+    expect(textOf(view)).toContain('主场积分榜');
   });
 
   it('renders the leaderboards', () => {
     const text = textOf(renderLeadersView(computeLeaders(matches), () => {}));
     expect(text).toContain('射手榜');
     expect(text).toContain('助攻榜');
-    expect(text).toContain('MVP 榜');
+    expect(text).toContain('金球榜');
   });
 
   it('keeps leaderboard rows plain except for the top-three highlight', () => {
@@ -817,7 +845,7 @@ describe('archive view', () => {
     expect(removed).toEqual(['s-1']);
   });
 
-  it('shows the podium, FMVP, full standings and season stats on a season card', () => {
+  it('shows the podium, golden ball, full standings and season stats on a season card', () => {
     const view = renderArchiveView({
       world: {
         version: 1,
@@ -851,7 +879,7 @@ describe('archive view', () => {
     const text = textOf(card);
     expect(text).toContain('亚军 曼城（小明）');
     expect(text).toContain('季军 巴塞罗那（小红）');
-    expect(text).toContain('FMVP 张三（皇家马德里，小明）');
+    expect(text).toContain('金球奖 张三（皇家马德里，小明）');
     expect(text).toContain('总进球');
     expect(text).not.toContain('undefined');
     // 过往赛季不再只留前三：整张积分榜都摆出来。

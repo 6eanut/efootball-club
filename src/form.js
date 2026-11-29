@@ -44,6 +44,7 @@ export function computeTeamForm(matches, team, count = 5) {
     const forGoals = isHome ? match.homeGoals : match.awayGoals;
     const againstGoals = isHome ? match.awayGoals : match.homeGoals;
     return {
+      id: match.id,
       matchNumber: match.matchNumber,
       round: match.round,
       opponent: isHome ? match.awayTeam : match.homeTeam,

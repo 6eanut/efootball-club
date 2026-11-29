@@ -155,6 +155,45 @@ export function updateAwards(state, awards) {
   return { ...state, awards: clone(awards) };
 }
 
+// 赛季中途给球员改名：同步更新该队在每场比赛里的进球、助攻、牌务与全场最佳记录。
+// 只有记录属于该队的那些条目会改，别的队的同名球员不受影响。
+export function renamePlayer(state, team, oldName, newName) {
+  const from = String(oldName ?? '').trim();
+  const to = String(newName ?? '').trim();
+  if (!state || !team || !from || !to || from === to) {
+    return state;
+  }
+
+  const renameEntries = (entries) => (Array.isArray(entries) ? entries : []).map((entry) =>
+    entry && String(entry.name ?? '').trim() === from ? { ...entry, name: to } : entry
+  );
+
+  const matches = state.matches.map((match) => {
+    const isHome = match.homeTeam === team;
+    const isAway = match.awayTeam === team;
+    if (!isHome && !isAway) {
+      return match;
+    }
+    const next = { ...match };
+    if (isHome) {
+      next.homeScorers = renameEntries(match.homeScorers);
+      next.homeAssists = renameEntries(match.homeAssists);
+      next.homePlayerCards = renameEntries(match.homePlayerCards);
+    }
+    if (isAway) {
+      next.awayScorers = renameEntries(match.awayScorers);
+      next.awayAssists = renameEntries(match.awayAssists);
+      next.awayPlayerCards = renameEntries(match.awayPlayerCards);
+    }
+    if (match.mvp && match.mvp.team === team && String(match.mvp.name ?? '').trim() === from) {
+      next.mvp = { ...match.mvp, name: to };
+    }
+    return next;
+  });
+
+  return { ...state, matches };
+}
+
 export function serializeState(state) {
   return JSON.stringify(state, null, 2);
 }

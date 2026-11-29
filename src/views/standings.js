@@ -78,14 +78,78 @@ const SORT_COLUMNS = [
 const SORT_BY_KEY = new Map(SORT_COLUMNS.map((column) => [column.key, column]));
 const CARET = { desc: '▼', asc: '▲', none: '⇅' };
 
-export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
-  const formByTeam = options.formByTeam ?? new Map();
-  const ownerByTeam = options.ownerByTeam ?? {};
-  const tieGroups = options.tieGroups ?? [];
+// 同分球队之间的两两对阵：直接对话占优的排前面，从未交手的才退回净胜球。
+function tiePairs(group) {
+  const teams = group.teams;
+  const rowByTeam = new Map(group.rows.map((row) => [row.team, row]));
+
+  const recordOf = (teamA, teamB) => {
+    const row = rowByTeam.get(teamA);
+    const versus = row?.versus?.find((item) => item.team === teamB);
+    return versus ?? { played: 0, wins: 0, draws: 0, losses: 0, goalDifference: 0 };
+  };
+
+  const edge = (teamA, teamB, versus) => {
+    if (versus.played === 0) return '未交手 · 比净胜球';
+    if (versus.wins > versus.losses || (versus.wins === versus.losses && versus.goalDifference > 0)) {
+      return `${teamA} 占优`;
+    }
+    if (versus.losses > versus.wins || (versus.wins === versus.losses && versus.goalDifference < 0)) {
+      return `${teamB} 占优`;
+    }
+    return '相互持平';
+  };
+
+  const rows = [];
+  for (let i = 0; i < teams.length; i += 1) {
+    for (let j = i + 1; j < teams.length; j += 1) {
+      const versus = recordOf(teams[i], teams[j]);
+      rows.push(el('tr', {}, [
+        el('td', { className: 'team-col' }, [teamCell(teams[i])]),
+        el('td', { className: 'tie-vs muted', text: '对' }),
+        el('td', { className: 'team-col' }, [teamCell(teams[j])]),
+        el('td', { className: 'num-cell', text: versus.played === 0 ? '—' : `${versus.played} 场` }),
+        el('td', { className: 'num-cell', text: versus.played === 0 ? '—' : `${versus.wins}胜${versus.draws}平${versus.losses}负` }),
+        el('td', {
+          className: `num-cell gd-cell ${versus.goalDifference > 0 ? 'gd-positive' : versus.goalDifference < 0 ? 'gd-negative' : 'gd-zero'}`,
+          text: versus.played === 0 ? '—' : `${versus.goalDifference > 0 ? '+' : ''}${versus.goalDifference}`,
+        }),
+        el('td', { className: 'tie-edge-cell', text: edge(teams[i], teams[j], versus) }),
+      ]));
+    }
+  }
+
+  return el('div', { className: 'tie-mini' }, [
+    el('div', { className: 'tie-mini-title' }, [
+      el('span', { text: `同分球队两两比较 · ${group.points} 分 · ${teams.length} 队` }),
+      el('span', { className: 'tie-mini-hint muted', text: '直接对话占优者靠前，未交手看净胜球' }),
+    ]),
+    el('div', { className: 'table-wrap' }, [
+      el('table', { className: 'standings-table tie-pair-table' }, [
+        el('thead', {}, [
+          el('tr', {}, [
+            el('th', { className: 'team-th', text: '球队' }),
+            el('th', { className: 'tie-vs', text: '' }),
+            el('th', { className: 'team-th', text: '对手' }),
+            el('th', { text: '交手' }),
+            el('th', { text: '战绩' }),
+            el('th', { text: '净胜' }),
+            el('th', { text: '比较' }),
+          ]),
+        ]),
+        el('tbody', {}, rows),
+      ]),
+    ]),
+  ]);
+}
+
+// 单张榜（总 / 主 / 客 / 近十场）的表格：自带排序状态与同分展开状态。
+function createStandingsTable(rankedTeams, tieGroups, ctx) {
   const hasGames = rankedTeams.some((team) => team.played > 0);
   const sort = { key: 'points', dir: 'desc' };
   const headerRefs = new Map();
   const expandedTies = new Set();
+  const tbody = el('tbody', {}, []);
 
   // 每支同分队指向它所属的集团，方便在行里挂「同分」开关、并挑一处渲染展开内容。
   const groupByTeam = new Map();
@@ -94,51 +158,6 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
     for (const team of group.teams) {
       groupByTeam.set(team, { ...group, key });
     }
-  }
-
-  const tbody = el('tbody', {}, []);
-
-  // 同分集团内部的迷你积分榜：只看这几支球队彼此交手的成绩，名次沿用官方排名。
-  function miniTable(group) {
-    const head = el('tr', {}, [
-      el('th', { className: 'col-rank', text: '名次' }),
-      el('th', { className: 'team-th', text: '球队' }),
-      el('th', { text: '场' }),
-      el('th', { text: '胜' }),
-      el('th', { text: '平' }),
-      el('th', { text: '负' }),
-      el('th', { text: '进' }),
-      el('th', { text: '失' }),
-      el('th', { text: '净' }),
-      el('th', { text: '分' }),
-    ]);
-    const body = group.rows.map((row) => el('tr', { className: teamRowClass(row.team) }, [
-      el('td', { className: 'rank-cell' }, [el('span', { className: 'rank-num', text: String(row.rank) })]),
-      el('td', { className: 'team-col' }, [teamCell(row.team)]),
-      el('td', { className: 'num-cell muted-cell', text: String(row.played) }),
-      el('td', { className: 'num-cell', text: String(row.wins) }),
-      el('td', { className: 'num-cell', text: String(row.draws) }),
-      el('td', { className: 'num-cell', text: String(row.losses) }),
-      el('td', { className: 'num-cell goals-for', text: String(row.goalsFor) }),
-      el('td', { className: 'num-cell goals-against', text: String(row.goalsAgainst) }),
-      el('td', {
-        className: `num-cell gd-cell ${row.goalDifference > 0 ? 'gd-positive' : row.goalDifference < 0 ? 'gd-negative' : 'gd-zero'}`,
-        text: `${row.goalDifference > 0 ? '+' : ''}${row.goalDifference}`,
-      }),
-      el('td', { className: 'points-cell' }, [el('span', { className: 'points-chip', text: String(row.points) })]),
-    ]));
-    return el('div', { className: 'tie-mini' }, [
-      el('div', { className: 'tie-mini-title' }, [
-        el('span', { text: `同分球队相互战绩 · ${group.points} 分 · ${group.teams.length} 队` }),
-        el('span', { className: 'tie-mini-hint muted', text: '仅统计本组内部交手' }),
-      ]),
-      el('div', { className: 'table-wrap' }, [
-        el('table', { className: 'standings-table tie-mini-table' }, [
-          el('thead', {}, [head]),
-          el('tbody', {}, body),
-        ]),
-      ]),
-    ]);
   }
 
   // 默认按积分：直接沿用官方排名（含相互战绩等细则）；其余维度按数值排序，同值退回官方排名。
@@ -162,7 +181,7 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
     return el('button', {
       className: `tie-toggle${open ? ' is-open' : ''}`,
       type: 'button',
-      title: `展开这 ${group.teams.length} 支同分球队的相互战绩`,
+      title: `展开这 ${group.teams.length} 支同分球队的两两比较`,
       onClick: () => {
         if (open) expandedTies.delete(group.key);
         else expandedTies.add(group.key);
@@ -181,19 +200,19 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
     return el('tr', { className: `${teamRowClass(team.team)} ${zoneClass}`.trim() }, [
       rankCell(team),
       el('td', { className: 'team-col' }, [
-        onTeamClick
+        ctx.onTeamClick
           ? el('button', {
               className: 'team-link',
               type: 'button',
               title: '点击查看队内数据、近期状态与未来赛程',
-              onClick: () => onTeamClick(team.team),
+              onClick: () => ctx.onTeamClick(team.team),
             }, [teamCell(team.team)])
           : teamCell(team.team),
-        ownerByTeam[team.team]
-          ? el('span', { className: 'owner-tag', text: ownerByTeam[team.team], title: `归属：${ownerByTeam[team.team]}` })
+        ctx.ownerByTeam[team.team]
+          ? el('span', { className: 'owner-tag', text: ctx.ownerByTeam[team.team], title: `归属：${ctx.ownerByTeam[team.team]}` })
           : null,
       ]),
-      formStrip(formByTeam.get(team.team)),
+      formStrip(ctx.formByTeam.get(team.team)),
       numberCell(team.played, 'muted-cell', animate),
       numberCell(team.wins, '', animate),
       numberCell(team.draws, '', animate),
@@ -229,7 +248,7 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
       const group = groupByTeam.get(team.team);
       if (group && lastIndexOfGroup.get(group.key) === index && expandedTies.has(group.key)) {
         nodes.push(el('tr', { className: 'tie-detail-row' }, [
-          el('td', { className: 'tie-detail-cell', colSpan: 13 }, [miniTable(group)]),
+          el('td', { className: 'tie-detail-cell', colSpan: 13 }, [tiePairs(group)]),
         ]));
       }
     });
@@ -285,20 +304,71 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
     ]),
   ]);
 
-  const panel = el('div', { className: 'panel' }, [
-    el('div', { className: 'panel-head' }, [
-      el('h2', { text: '球队榜' }),
-    ]),
-    rankedTeams.length
-      ? el('div', { className: 'table-wrap' }, [
-          el('table', { className: 'standings-table' }, [head, tbody]),
-        ])
-      : emptyState('📊', '还没有球队数据', '开赛并录入比分后，这里会展示积分榜'),
-  ]);
-
   if (rankedTeams.length) {
     paint(true);
   }
 
-  return panel;
+  return el('div', { className: 'table-wrap' }, [
+    el('table', { className: 'standings-table' }, [head, tbody]),
+  ]);
+}
+
+export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
+  const formByTeam = options.formByTeam ?? new Map();
+  const ownerByTeam = options.ownerByTeam ?? {};
+  const ctx = { formByTeam, ownerByTeam, onTeamClick };
+
+  // 默认只有总榜；main.js 会传入 tables，带上主/客/近十场等维度。
+  const tables = options.tables ?? {
+    overall: { label: '总积分榜', ranked: rankedTeams, tieGroups: options.tieGroups ?? [] },
+  };
+  const modes = Object.keys(tables).filter((key) => tables[key]);
+  let active = options.defaultMode && tables[options.defaultMode] ? options.defaultMode : modes[0];
+
+  const bodyHost = el('div', { className: 'standings-host' }, []);
+
+  if (rankedTeams.length === 0) {
+    return el('div', { className: 'panel' }, [
+      el('div', { className: 'panel-head' }, [el('h2', { text: '球队榜' })]),
+      emptyState('📊', '还没有球队数据', '开赛并录入比分后，这里会展示积分榜'),
+    ]);
+  }
+
+  const modeButtons = new Map();
+
+  function switchMode(mode) {
+    if (mode === active) {
+      return;
+    }
+    active = mode;
+    for (const [key, button] of modeButtons) {
+      button.className = key === active ? 'segment is-active' : 'segment';
+    }
+    bodyHost.replaceChildren(createStandingsTable(tables[mode].ranked ?? [], tables[mode].tieGroups ?? [], ctx));
+  }
+
+  const tabs = modes.length > 1
+    ? el('div', { className: 'segmented-control standings-modes', role: 'tablist' }, modes.map((mode) => {
+        const button = el('button', {
+          className: mode === active ? 'segment is-active' : 'segment',
+          type: 'button',
+          role: 'tab',
+          'aria-selected': mode === active ? 'true' : 'false',
+          text: tables[mode].label,
+          onClick: () => switchMode(mode),
+        });
+        modeButtons.set(mode, button);
+        return button;
+      }))
+    : null;
+
+  bodyHost.append(createStandingsTable(tables[active].ranked ?? [], tables[active].tieGroups ?? [], ctx));
+
+  return el('div', { className: 'panel' }, [
+    el('div', { className: 'panel-head' }, [
+      el('h2', { text: '球队榜' }),
+      tabs,
+    ]),
+    bodyHost,
+  ]);
 }

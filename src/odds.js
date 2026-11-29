@@ -1,4 +1,4 @@
-// 赔率引擎：用蒙特卡洛模拟把"还剩多少场"也算进去，算出任意时刻的夺冠/进前三/金靴/助攻王/FMVP 赔率。
+// 赔率引擎：用蒙特卡洛模拟把"还剩多少场"也算进去，算出任意时刻的夺冠/进前三/金靴/助攻王/金球奖 赔率。
 //
 // 模型（刻意保持简单、可解释）：
 //   1. 每支球队的进攻力/防守力 = 既有场均数据 与「最近 3 场加权场均」的混合，
@@ -7,13 +7,14 @@
 //   3. 模拟剩余赛程跑很多次，统计每队夺冠/进前三的次数 → 概率 → 赔率。
 //   3.5 概率再朝「均势先验」收缩一把（强度看还剩多少赛程），免得赛季没结束就报出 1.01。
 //   4. 球员奖项：把模拟出来的进球/助攻按球员的历史份额分配给队内球员，
-//      FMVP 按参与度加权抽签；最后统计谁的赛季总数最高。
+//      金球奖（MVP 场次最多）按参与度加权抽签；最后统计谁的赛季总数最高。
 //
 // 场上没有剩余比赛（赛季结束）时，模拟会退化成"当前排名即结果"，概率为 1/0，
 // 此时赔率约等于 1.01，并且 finished=true，界面会提示已封盘。
 
 import { computePlayerStats } from './leaders.js';
 import { createRng } from './schedule.js';
+import { rankTeams } from './standings.js';
 
 const MARGIN = 0.06; // 水位：赔率里留 6% 的抽水
 const MIN_ODDS = 1.01; // 赛季结束、已封盘时的极限赔率
@@ -189,23 +190,6 @@ function buildPlayerPools(played, teams) {
   return pools;
 }
 
-function finalOrder(strength) {
-  return [...strength.entries()]
-    .map(([team, data]) => ({
-      team,
-      points: data.points,
-      goalDifference: data.goalsFor - data.goalsAgainst,
-      goalsFor: data.goalsFor,
-    }))
-    .sort(
-      (left, right) =>
-        right.points - left.points ||
-        right.goalDifference - left.goalDifference ||
-        right.goalsFor - left.goalsFor ||
-        left.team.localeCompare(right.team, 'zh-Hans-CN')
-    );
-}
-
 function toOdds(probability, floor = MIN_ODDS) {
   if (!(probability > 0)) return null;
   const raw = (1 - MARGIN) / probability;
@@ -325,6 +309,10 @@ export function computeOdds({ config, matches, iterations = DEFAULT_ITERATIONS, 
       simGoals.set(key, { ...entry });
     }
 
+    // 本轮的模拟赛果也落成一场「已结算比赛」，这样最终排名可以直接沿用官方细则
+    // （积分 → 相互战绩 → 净胜球…），而不是只按净胜球把冠军硬排出来。
+    const simMatches = played.slice();
+
     for (const match of remaining) {
       const home = match.homeTeam;
       const away = match.awayTeam;
@@ -369,9 +357,20 @@ export function computeOdds({ config, matches, iterations = DEFAULT_ITERATIONS, 
         const picked = pickWeighted(mvpPool.map((entry) => entry.mvpWeight), rng);
         if (picked >= 0) simGoals.get(`${mvpTeam}::${mvpPool[picked].name}`).mvp += 1;
       }
+
+      simMatches.push({
+        isPlayed: true,
+        homeTeam: home,
+        awayTeam: away,
+        homeGoals: hg,
+        awayGoals: ag,
+        homeCards: { yellow: 0, red: 0 },
+        awayCards: { yellow: 0, red: 0 },
+        round: match.round,
+      });
     }
 
-    const order = finalOrder(strength);
+    const order = rankTeams(config, simMatches);
     championCount.set(order[0].team, (championCount.get(order[0].team) ?? 0) + 1);
     for (const row of order.slice(0, 3)) {
       top3Count.set(row.team, (top3Count.get(row.team) ?? 0) + 1);

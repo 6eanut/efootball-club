@@ -173,7 +173,7 @@ function playerOddsTable(rows) {
           el('th', { text: '球员' }),
           el('th', { className: 'num-cell', text: '金靴' }),
           el('th', { className: 'num-cell', text: '助攻王' }),
-          el('th', { className: 'num-cell', text: 'FMVP' }),
+          el('th', { className: 'num-cell', text: '金球' }),
         ]),
       ]),
       el('tbody', {}, rows.map((row) => el('tr', {}, [
