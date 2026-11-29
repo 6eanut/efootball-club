@@ -92,6 +92,34 @@ describe('rankTeams', () => {
     expect(ranked[1].team).toBe('B');
   });
 
+  it('orders a four-way tie by direct results before overall goal difference', () => {
+    // 皇家马德里 / 利物浦 / 曼联 同属一个教练，彼此从没交手；曼城属于另一个教练。
+    // 曼城输给皇马、赢过利物浦和曼联。四队同积 6 分，但利物浦净胜球（+4）比曼城（0）还高。
+    // 正确顺序是先按直接对话连出的先后关系：皇马 > 曼城 > 利物浦 / 曼联，
+    // 利物浦和曼联从没交手才比净胜球，于是皇马、曼城、利物浦、曼联。
+    // 只看净胜球或「两两胜负计数」都会把利物浦顶到最前面，这里用来锁住新规则。
+    const config = { teamsA: ['皇家马德里', '利物浦', '曼联'], teamsB: ['曼城', '陪跑'] };
+    const matches = [
+      createMatch('皇家马德里', '曼城', 2, 0),
+      createMatch('曼城', '利物浦', 1, 0),
+      createMatch('曼城', '曼联', 1, 0),
+      createMatch('皇家马德里', '陪跑', 1, 0),
+      createMatch('利物浦', '陪跑', 3, 0),
+      createMatch('陪跑', '利物浦', 0, 2),
+      createMatch('曼联', '陪跑', 1, 0),
+      createMatch('陪跑', '曼联', 0, 1),
+    ];
+
+    const ranked = rankTeams(config, matches);
+    expect(ranked.map((team) => team.team)).toEqual(['皇家马德里', '曼城', '利物浦', '曼联', '陪跑']);
+
+    // 利物浦净胜球更高，却因为输给过曼城而排在曼城后面。
+    const liverpool = ranked.find((team) => team.team === '利物浦');
+    const city = ranked.find((team) => team.team === '曼城');
+    expect(liverpool.goalDifference).toBeGreaterThan(city.goalDifference);
+    expect(liverpool.rank).toBeGreaterThan(city.rank);
+  });
+
   it('marks a fully tied two-team group for playoff after the season is complete', () => {
     const ranked = rankTeams(
       { teamsA: ['A'], teamsB: ['B'] },

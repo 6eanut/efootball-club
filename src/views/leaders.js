@@ -88,7 +88,7 @@ export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
       { key: 'mvpCount', label: 'MVP 场次', animate: true },
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
     ], '录入比赛助攻后，助攻榜会在这里出现', onPlayerClick, { icon: '🎯', emptyIcon: '🎯' }),
-    renderList('金球榜', leaders.mvpList ?? [], '暂无全场最佳记录', [
+    renderList('MVP榜', leaders.mvpList ?? [], '暂无全场最佳记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
       { key: 'team', label: '球队' },

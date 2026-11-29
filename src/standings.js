@@ -80,22 +80,16 @@ function headToHeadRecord(teamA, teamB, matches, playedOnly = true) {
   return { played, aWins, draws, bWins, aGoals, bGoals, aDiff: aGoals - bGoals };
 }
 
-// 两两比较的「胜负关系」：只看这一对球队。先比相互比赛积分（直接对话里拿到的分），
-// 积分相同再比相互净胜球；从没交过手（同一教练的球队之间必然如此）才退回整体数据。
-// 返回 -1 表示 left 应排在 right 前面，1 表示相反，0 表示两队各项数据完全持平。
-// 注意这里故意不掺入队名：队名只在最终稳定排序时才用，避免把随机的字母顺序当成战绩。
-function pairSign(left, right, matches) {
+// 两队的直接对话谁占优：先比相互比赛积分，积分相同再比相互净胜球。
+// 从没交过手（同一教练的球队之间必然如此）返回 0——没有直接证据，交给整体数据定先后。
+// 返回 -1 表示 left 占优，1 表示 right 占优。
+function h2hEdge(left, right, matches) {
   const h2h = headToHeadRecord(left.team, right.team, matches);
+  if (h2h.played === 0) return 0;
   const leftPoints = h2h.aWins * 3 + h2h.draws;
   const rightPoints = h2h.bWins * 3 + h2h.draws;
-  const diff =
-    rightPoints - leftPoints ||
-    (h2h.played > 0 ? -h2h.aDiff : 0) ||
-    right.goalDifference - left.goalDifference ||
-    right.goalsFor - left.goalsFor ||
-    left.fairPlayPoints - right.fairPlayPoints;
-  if (diff < 0) return -1;
-  if (diff > 0) return 1;
+  if (leftPoints !== rightPoints) return leftPoints > rightPoints ? -1 : 1;
+  if (h2h.aDiff !== 0) return h2h.aDiff > 0 ? -1 : 1;
   return 0;
 }
 
@@ -130,31 +124,50 @@ function compareTwoTeamTie(left, right, matches, canRequirePlayoff) {
   return ordered.map((item) => ({ ...item, needsPlayoff: false }));
 }
 
-// 三队及以上同分：不再拿整组凑一张迷你榜（那样交手场次多的队天然占便宜），
-// 改为两两比较——两支队之间谁在直接对话里占优谁在前，从没打过的才退回整体净胜球。
-// 用「康奈尔得分」累计每队在两两比较里赢了几对、输了几对，天然能处理 A>B>C>A 这种成环的情况；
-// 得分相同的再用整体数据（净胜球 / 进球 / 公平竞赛 / 队名）兜底，保证结果稳定。
+// 三队及以上同分：先把「打过」的两队按直接对话结果连成先后关系（相互比赛里占优的在前），
+// 再从「没输给组内任何队」的球队开始逐层排出顺序。同一层里互相没交过手的，
+// 用整体数据（净胜球 / 进球 / 公平竞赛 / 队名）兜底——同教练的球队从没交手，就靠这个分先后。
+// 这样打过并赢过别人的队不会被「没交过手但净胜球更漂亮」的队插到前面；
+// 遇到 A>B>C>A 这种直接对话成环时，用整体数据挑最先破环的一队，再继续往后排。
 function pairwiseOrder(group, matches) {
-  const tally = new Map(group.map((item) => [item.team, 0]));
+  const n = group.length;
+  const beats = Array.from({ length: n }, () => new Array(n).fill(false));
+  const inDegree = new Array(n).fill(0);
 
-  for (const left of group) {
-    for (const right of group) {
-      if (left === right) continue;
-      const sign = pairSign(left, right, matches);
-      if (sign < 0) tally.set(left.team, tally.get(left.team) + 1);
-      else if (sign > 0) tally.set(left.team, tally.get(left.team) - 1);
+  for (let i = 0; i < n; i += 1) {
+    for (let j = i + 1; j < n; j += 1) {
+      const edge = h2hEdge(group[i], group[j], matches);
+      if (edge < 0) {
+        beats[i][j] = true;
+        inDegree[j] += 1;
+      } else if (edge > 0) {
+        beats[j][i] = true;
+        inDegree[i] += 1;
+      }
     }
   }
 
-  return group
-    .slice()
-    .sort((left, right) => {
-      const scoreDiff = tally.get(right.team) - tally.get(left.team);
-      if (scoreDiff !== 0) return scoreDiff;
-      const sign = pairSign(left, right, matches);
-      if (sign !== 0) return sign;
-      return compareOverall(left, right);
-    });
+  const used = new Array(n).fill(false);
+  const result = [];
+
+  while (result.length < n) {
+    const front = [];
+    for (let i = 0; i < n; i += 1) {
+      if (!used[i] && inDegree[i] === 0) front.push(i);
+    }
+    // 一个零入度的队都没有，说明剩下的直接对话成了环；按整体数据挑最强的一队先破环。
+    const pool = front.length > 0 ? front : group.map((_, index) => index).filter((index) => !used[index]);
+    pool.sort((left, right) => compareOverall(group[left], group[right]));
+    const pick = pool[0];
+
+    used[pick] = true;
+    result.push(group[pick]);
+    for (let j = 0; j < n; j += 1) {
+      if (beats[pick][j] && !used[j]) inDegree[j] -= 1;
+    }
+  }
+
+  return result;
 }
 
 function markIfFullyTied(items, canRequirePlayoff) {

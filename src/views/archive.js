@@ -465,8 +465,7 @@ function currentPanel(current, onArchive) {
       el('button', {
         className: 'button primary',
         type: 'button',
-        text: upToDate ? '本赛季已归档' : current.archived ? '更新归档' : '归档本赛季',
-        disabled: upToDate,
+        text: upToDate ? '重新归档' : current.archived ? '更新归档' : '归档本赛季',
         onClick: () => onArchive(),
       }),
     ]),

@@ -175,7 +175,7 @@ describe('view smoke tests', () => {
     const text = textOf(renderLeadersView(computeLeaders(matches), () => {}));
     expect(text).toContain('射手榜');
     expect(text).toContain('助攻榜');
-    expect(text).toContain('金球榜');
+    expect(text).toContain('MVP榜');
   });
 
   it('keeps leaderboard rows plain except for the top-three highlight', () => {
@@ -817,20 +817,23 @@ describe('archive view', () => {
     expect(textOf(view)).toContain('世界之最');
   });
 
-  it('disables the archive button once the season is already captured', () => {
+  it('allows re-archiving a fully captured season so rankings follow the current rules', () => {
+    const archived = [];
     const view = renderArchiveView({
       world: { version: 1, seasons: [archiveSeasonFixture()] },
       current: { coachA: '小明', coachB: '小红', complete: true, played: 6, total: 6, archived: true, archivedPlayed: 6 },
-      onArchive: () => {},
+      onArchive: () => archived.push(true),
       onBack: () => {},
       onExportWorld: () => {},
       onImportWorld: () => {},
       onExportSeason: () => {},
       onRemoveSeason: () => {},
     });
-    const button = view.querySelectorAll('button').find((item) => textOf(item) === '本赛季已归档');
+    const button = view.querySelectorAll('button').find((item) => textOf(item) === '重新归档');
     expect(button).toBeTruthy();
-    expect(String(button.getAttribute('disabled'))).toBe('true');
+    expect(String(button.getAttribute('disabled'))).not.toBe('true');
+    button.click();
+    expect(archived).toHaveLength(1);
     expect(textOf(view.querySelector('.archive-current'))).toContain('本赛季（已归档）');
   });
 
