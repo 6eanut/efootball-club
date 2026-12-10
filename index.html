@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101820" />
+    <meta name="theme-color" content="#eaeff8" />
     <meta
       name="description"
-      content="eFootball Club · 16-bit 像素风足球经理：双人俱乐部联赛、比分录入、积分榜、新闻与荣誉档案。"
+      content="一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版），支持像素 / 常规双主题。"
     />
-    <title>eFootball Club · 像素足球经理</title>
+    <title>eFootball League</title>
     <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./styles/fonts.css" data-pixel-theme />
@@ -26,7 +26,7 @@
       // 在首屏绘制前恢复上次的风格，避免像素/常规两套 CSS 同时生效造成闪烁。
       try {
         var savedUi = localStorage.getItem('efootball-ui:theme');
-        var ui = savedUi === 'classic' ? 'classic' : 'pixel';
+        var ui = savedUi === 'pixel' ? 'pixel' : 'classic';
         document.documentElement.dataset.ui = ui;
         if (ui === 'classic') {
           document.querySelectorAll('link[data-pixel-theme]').forEach(function (link) { link.disabled = true; });

@@ -1,6 +1,6 @@
 import { getTeamMark, teamCrestUrl } from './teams.js';
 import { emojiIcon, pixelIcon } from './pixel.js';
-import { originalCrestUrl, pixelCrestUrl } from './crestAssets.js';
+import { pixelCrestUrl } from './crestAssets.js';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -95,9 +95,9 @@ function teamBadge(team) {
   const fallback = mark === '⚽'
     ? el('span', { className: 'team-crest-mark is-generic', 'aria-hidden': 'true' }, [pixelIcon('shield', { size: 14 })])
     : el('span', { className: 'team-crest-mark', text: mark });
-  // 像素主题用本地生成的像素队徽；常规主题用本地缓存的原始队徽。
-  const usePixelCrest = document.documentElement?.dataset?.ui !== 'classic';
-  const localUrl = usePixelCrest ? pixelCrestUrl(team) : originalCrestUrl(team);
+  // 像素主题用本地生成的像素队徽；常规主题沿用原来的外部队徽地址。
+  const usePixelCrest = document.documentElement?.dataset?.ui === 'pixel';
+  const localUrl = usePixelCrest ? pixelCrestUrl(team) : '';
   const url = localUrl || teamCrestUrl(team);
   const inner = url
     ? el('img', {

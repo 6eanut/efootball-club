@@ -1,11 +1,8 @@
-# eFootball Club · 16-bit 像素足球经理
+# efootball-league
 
-一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版），
-现在长成 **16-bit 像素风足球经理模拟器**：深黑蓝球场、冠军金 HUD、像素记分牌、
-体育报刊式新闻与荣誉陈列室。业务逻辑与数据格式保持原样，老存档继续可用。
+一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版）。
 
-> 在线预览：https://6eanut.github.io/efootball-club/
-> 开发分支：`pixel-ui`（不直接合并 `main`；Pages 从 `gh-pages` 发布）
+> 在线预览：https://se6het.github.io/efootball-club/
 
 ## 功能
 
@@ -38,24 +35,15 @@ npm test
 ## GitHub Pages
 
 仓库根目录可直接作为 Pages 源，不需要构建步骤。
-本项目的像素版从 `gh-pages` 分支发布（`main` 保持原样），
-在 GitHub 仓库设置里把 Pages 来源指向 `gh-pages` 分支的 `/ (root)`。
-`pixel-ui` 是开发分支；发布时把它的内容同步到 `gh-pages`。
+在 GitHub 仓库设置里把 Pages 来源指向 `main` 分支的 `/ (root)`。
 
-## 像素 UI 与风格切换
+## 像素 / 常规双主题
 
-右上角有一个「常规风格 / 像素风格」切换按钮：像素风与浅色常规风可以随时互换，
-选择会记在 `localStorage` 的 `efootball-ui:theme`（和联赛存档分开，不影响旧档）。
-默认是像素风；如果给 mainline 提 PR 希望保持旧版外观，把 `src/theme.js` 里的
-`DEFAULT_THEME = 'pixel'` 改成 `'classic'` 即可。
+页面右上角有一个风格切换按钮，可以在像素风与原来的浅色常规风之间切换，
+选择保存在 `localStorage` 的 `efootball-ui:theme`（与联赛存档分开）。
+默认是常规模式；像素模式是可选皮肤。若希望默认像素风，把 `src/theme.js`
+里的 `DEFAULT_THEME = 'classic'` 改成 `'pixel'`。
 
-队徽有两套本地资源：`assets/crests/` 是 32×32 像素网格生成的像素队徽，
-`assets/crests-original/` 是缓存下来的原始 256px 队徽。像素主题用前者，
-常规主题用后者，因此离线时也不会退回外部图片站。
-
-
-- 设计契约与组件约定见 [`docs/PIXEL-DESIGN.md`](docs/PIXEL-DESIGN.md)
-- 字体：英文/比分用 Press Start 2P；大标题用 Cubic 11 像素字体（22px/33px 整数倍渲染）；正文、表格与表单用清晰的系统中文字体，以可读性优先
-  （像素字体为 SIL OFL 1.1，字体文件已自托管在 `assets/fonts/`）
-- 图标：`src/pixel.js` 内的 16×16 像素 SVG，全站不使用 Emoji
-- 主题：`styles/theme.css` + 页面级 `styles/*.css`，旧 `styles.css` 只保留布局底座
+像素模式包含：游戏 HUD 与主菜单、分段赛季进度、选队大厅、街机比分录入、
+电子排行榜、体育报刊式新闻、像素颁奖与荣誉档案，以及本地生成的像素队徽和
+Cubic 11 / Press Start 2P 像素字体。常规模式复用原有 `styles.css` 的浅色视觉。

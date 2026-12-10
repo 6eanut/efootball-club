@@ -7,7 +7,7 @@ import { pixelIcon } from './pixel.js';
 export const THEME_KEY = 'efootball-ui:theme';
 export const THEMES = ['pixel', 'classic'];
 // 给 upstream 提 PR 时如果想默认保持旧版外观，把这里改成 'classic' 即可。
-export const DEFAULT_THEME = 'pixel';
+export const DEFAULT_THEME = 'classic';
 
 export function getTheme() {
   try {
