@@ -49,7 +49,7 @@
   --shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
 
   /* --- typography --- */
-  --px-font-cn: "Fusion Pixel 12px Proportional Simplified Chinese", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --px-font-cn: "Cubic 11", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --px-font-en: "Press Start 2P", "Fusion Pixel 12px Proportional Simplified Chinese", monospace;
   --px-font-body: var(--px-font-cn);
 
@@ -908,6 +908,8 @@ body .fade-in {
 
 /* --- 通用页面骨架 --- */
 body .app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 

@@ -468,14 +468,20 @@ body .back-button:active {
   }
 
   body .hud-progress-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 700px) {
+  body .game-hud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   body .hud-brand {
     padding: 12px;
     gap: 10px;
+    border-right: 0;
+    border-bottom: 2px solid var(--px-line-soft);
   }
 
   body .hud-emblem {
@@ -497,8 +503,11 @@ body .back-button:active {
   }
 
   body .hud-actions {
-    padding: 8px 10px;
+    padding: 8px 12px 12px;
     flex-wrap: wrap;
+    justify-content: flex-start;
+    border-left: 0;
+    border-top: 2px solid var(--px-line-soft);
   }
 
   body .hud-actions .button {
@@ -507,10 +516,17 @@ body .back-button:active {
   }
 
   body .game-nav {
+    grid-row: auto;
     flex-wrap: wrap;
     overflow-x: visible;
     padding: 6px;
     gap: 4px;
+  }
+  body .hud-status {
+    grid-column: auto;
+    grid-row: auto;
+    border: 0;
+    padding: 6px 12px;
   }
 
   body .game-nav-item {

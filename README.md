@@ -45,7 +45,7 @@ npm test
 ## 像素 UI
 
 - 设计契约与组件约定见 [`docs/PIXEL-DESIGN.md`](docs/PIXEL-DESIGN.md)
-- 字体：英文/比分使用 Press Start 2P，中文使用缝合像素字体 12px Proportional
+- 字体：英文/比分使用 Press Start 2P，中文使用 Cubic 11 像素字体
   （均为 SIL OFL 1.1，字体文件已自托管在 `assets/fonts/`）
 - 图标：`src/pixel.js` 内的 16×16 像素 SVG，全站不使用 Emoji
 - 主题：`styles/theme.css` + 页面级 `styles/*.css`，旧 `styles.css` 只保留布局底座
