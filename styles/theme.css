@@ -1095,18 +1095,26 @@ body .ui-theme-toggle:focus-visible {
   outline-offset: 3px;
 }
 
-/* 深色队徽（尤文、热刺等黑/深蓝主体）在深色底上会看不见，换成浅色底板。
-   浅色底板上的透明孔洞正好充当白/浅色部分，主体轮廓更清楚。 */
-body .team-crest.crest-plate-light {
-  background: #ded9c6;
-  border-color: var(--px-line-dark);
-  box-shadow: inset 0 0 0 1px rgba(7, 12, 17, 0.35), 2px 2px 0 rgba(0, 0, 0, 0.5);
+/* --- 队徽统一底板 ---
+   像素模式下所有队徽共用一块暖灰底板（对黑色和白色主体的对比都够高），
+   再给图片加 1px 深色描边：尤文/热刺这类纯深色队徽不会再融进背景，
+   皇马/拜仁这类白色主体也有清晰轮廓。常规模式不受影响。 */
+body .team-crest {
+  background: #7a7568;
+  border-color: #060b0f;
+  box-shadow:
+    inset 0 0 0 1px rgba(6, 11, 15, 0.35),
+    2px 2px 0 rgba(0, 0, 0, 0.5);
 }
 
-body .team-crest.crest-plate-light .team-crest-mark {
-  color: var(--px-ink);
+body .team-crest-mark {
+  color: #101820;
 }
 
-body .team-crest.crest-plate-light .team-crest-img {
-  filter: none;
+body .team-crest-img.is-pixel {
+  filter:
+    drop-shadow(1px 0 0 #060b0f)
+    drop-shadow(-1px 0 0 #060b0f)
+    drop-shadow(0 1px 0 #060b0f)
+    drop-shadow(0 -1px 0 #060b0f);
 }
