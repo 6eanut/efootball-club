@@ -503,7 +503,9 @@ function worldStrip() {
   const stats = worldStats(world);
   return el('section', { className: 'world-strip' }, [
     el('div', { className: 'world-strip-main' }, [
-      el('span', { className: 'world-strip-logo', 'aria-hidden': 'true' }, [pixelIcon('book')]),
+      el('span', { className: 'world-strip-logo' }, getTheme() === 'classic'
+        ? [el('span', { className: 'world-strip-emoji', text: '📚', 'aria-hidden': 'true' })]
+        : [pixelIcon('book')]),
       el('div', {}, [
         el('h2', { className: 'world-strip-title', text: '足球世界 · 档案' }),
         el('p', {
@@ -565,6 +567,70 @@ function navItem(key, tab, label, icon) {
       render();
     },
   }, [pixelIcon(icon), el('span', { text: label })]);
+}
+
+function themeActions() {
+  return el('div', { className: 'banner-toolbar' }, [
+    el('button', { className: 'button', type: 'button', text: '导出', onClick: exportBackup }),
+    el('button', { className: 'button', type: 'button', text: '导入', onClick: importBackup }),
+    el('button', { className: 'button ghost', type: 'button', text: '重置', onClick: resetLeague }),
+    createThemeToggle(() => render()),
+  ]);
+}
+
+// 常规模式的顶栏：沿用原版 styles.css 的浅色 brand-banner，不出现像素 HUD/菜单。
+function classicHeader() {
+  return el('div', { className: 'brand-banner classic-header' }, [
+    el('div', { className: 'brand-main' }, [
+      el('span', { className: 'brand-logo', text: '⚽' }),
+      el('div', { className: 'brand' }, [
+        el('h1', { text: 'eFootball League' }),
+        el('p', { className: 'brand-sub', text: `${state.config.playerA} 对 ${state.config.playerB} 的俱乐部联赛` }),
+      ]),
+    ]),
+    themeActions(),
+  ]);
+}
+
+function gameHud(seasonFinished) {
+  return el('header', { className: 'game-hud' }, [
+    el('div', { className: 'hud-brand' }, [
+      el('div', { className: 'hud-emblem', 'aria-hidden': 'true' }, [pixelIcon('ball', { size: 32 })]),
+      el('div', { className: 'hud-wordmark' }, [
+        el('span', { className: 'hud-title', text: 'eFOOTBALL CLUB' }),
+        el('span', { className: 'hud-sub', text: `${state.config.playerA} vs ${state.config.playerB} · PIXEL LEAGUE` }),
+      ]),
+    ]),
+    el('div', { className: 'hud-status' }, [
+      el('span', { className: 'status-dot', 'aria-hidden': 'true' }),
+      el('span', { className: 'status-text', text: seasonFinished ? 'SEASON COMPLETE' : 'MATCHDAY LIVE' }),
+    ]),
+    el('div', { className: 'hud-actions' }, [
+      el('button', { className: 'button', type: 'button', onClick: exportBackup }, [
+        iconText('export', '导出'),
+      ]),
+      el('button', { className: 'button', type: 'button', onClick: importBackup }, [
+        iconText('import', '导入'),
+      ]),
+      el('button', { className: 'button ghost', type: 'button', onClick: resetLeague }, [
+        iconText('reset', '重置'),
+      ]),
+      createThemeToggle(() => render()),
+    ]),
+    el('nav', { className: 'game-nav', 'aria-label': '联赛菜单' }, [
+      navItem('dashboard', 'dashboard', '总览', 'menu'),
+      navItem('schedule', 'schedule', '赛程', 'calendar'),
+      navItem('standings', 'standings', '球队榜', 'chart'),
+      navItem('leaders', 'leaders', '球员榜', 'boot'),
+      navItem('news', 'news', '新闻', 'newspaper'),
+      seasonFinished ? navItem('awards', 'awards', '颁奖', 'trophy') : null,
+      el('button', {
+        className: 'game-nav-item' + (showArchive ? ' is-active' : ''),
+        type: 'button',
+        onClick: openArchive,
+      }, [pixelIcon('book'), el('span', { text: '足球世界' })]),
+    ]),
+  ]);
 }
 
 function renderLeague() {
@@ -690,49 +756,14 @@ function renderLeague() {
 
   fadeIn(content);
 
+  const shellHeader = getTheme() === 'classic'
+    ? classicHeader(seasonFinished)
+    : gameHud(seasonFinished);
+
   app.append(
-    el('div', { className: 'app-shell' }, [
-      el('header', { className: 'game-hud' }, [
-        el('div', { className: 'hud-brand' }, [
-          el('div', { className: 'hud-emblem', 'aria-hidden': 'true' }, [pixelIcon('ball', { size: 32 })]),
-          el('div', { className: 'hud-wordmark' }, [
-            el('span', { className: 'hud-title', text: 'eFOOTBALL CLUB' }),
-            el('span', { className: 'hud-sub', text: `${state.config.playerA} vs ${state.config.playerB} · PIXEL LEAGUE` }),
-          ]),
-        ]),
-        el('div', { className: 'hud-status' }, [
-          el('span', { className: 'status-dot', 'aria-hidden': 'true' }),
-          el('span', { className: 'status-text', text: seasonFinished ? 'SEASON COMPLETE' : 'MATCHDAY LIVE' }),
-        ]),
-        el('div', { className: 'hud-actions' }, [
-          el('button', { className: 'button', type: 'button', onClick: exportBackup }, [
-            iconText('export', '导出'),
-          ]),
-          el('button', { className: 'button', type: 'button', onClick: importBackup }, [
-            iconText('import', '导入'),
-          ]),
-          el('button', { className: 'button ghost', type: 'button', onClick: resetLeague }, [
-            iconText('reset', '重置'),
-          ]),
-          createThemeToggle(() => render()),
-        ]),
-        el('nav', { className: 'game-nav', 'aria-label': '联赛菜单' }, [
-          navItem('dashboard', 'dashboard', '总览', 'menu'),
-          navItem('schedule', 'schedule', '赛程', 'calendar'),
-          navItem('standings', 'standings', '球队榜', 'chart'),
-          navItem('leaders', 'leaders', '球员榜', 'boot'),
-          navItem('news', 'news', '新闻', 'newspaper'),
-          seasonFinished ? navItem('awards', 'awards', '颁奖', 'trophy') : null,
-          el('button', {
-            className: 'game-nav-item' + (showArchive ? ' is-active' : ''),
-            type: 'button',
-            onClick: openArchive,
-          }, [pixelIcon('book'), el('span', { text: '足球世界' })]),
-        ]),
-      ]),
-      el('div', { className: 'hud-progress-row' }, [progressCard, worldStrip()]),
-      content,
-    ])
+    el('div', { className: 'app-shell' }, getTheme() === 'classic'
+      ? [shellHeader, progressCard, worldStrip(), content]
+      : [shellHeader, el('div', { className: 'hud-progress-row' }, [progressCard, worldStrip()]), content])
   );
 }
 
