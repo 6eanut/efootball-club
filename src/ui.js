@@ -1,6 +1,6 @@
 import { getTeamMark, teamCrestUrl } from './teams.js';
 import { emojiIcon, pixelIcon } from './pixel.js';
-import { crestPlate, originalCrestUrl, pixelCrestUrl } from './crestAssets.js';
+import { originalCrestUrl, pixelCrestUrl } from './crestAssets.js';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -99,7 +99,6 @@ function teamBadge(team) {
   const usePixelCrest = document.documentElement?.dataset?.ui !== 'classic';
   const localUrl = usePixelCrest ? pixelCrestUrl(team) : originalCrestUrl(team);
   const url = localUrl || teamCrestUrl(team);
-  const plate = usePixelCrest && localUrl ? crestPlate(team) : null;
   const inner = url
     ? el('img', {
         className: localUrl ? 'team-crest-img is-pixel' : 'team-crest-img',
@@ -115,9 +114,7 @@ function teamBadge(team) {
         },
       })
     : null;
-  return el('span', {
-    className: plate ? `team-crest crest-plate-${plate}` : 'team-crest',
-  }, [
+  return el('span', { className: 'team-crest' }, [
     inner,
     fallback,
   ]);
