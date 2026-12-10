@@ -50,7 +50,7 @@
 
   /* --- typography --- */
   --px-font-cn: "Cubic 11", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --px-font-en: "Press Start 2P", "Fusion Pixel 12px Proportional Simplified Chinese", monospace;
+  --px-font-en: "Press Start 2P", "Cubic 11", monospace;
   --px-font-body: var(--px-font-cn);
 
   /* --- geometry --- */
