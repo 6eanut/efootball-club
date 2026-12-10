@@ -1,17 +1,27 @@
-import { el, emptyState, teamCell } from '../ui.js';
+import { el, teamCell } from '../ui.js';
 import { teamRowClass } from '../teams.js';
 import { animateNumber } from '../animate.js';
+import { pixelIcon } from '../pixel.js';
 
-const MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' };
+const MEDAL_CLASS = { 1: 'rank-medal-gold', 2: 'rank-medal-silver', 3: 'rank-medal-bronze' };
 const RESULT_CLASS = { 胜: 'win', 平: 'draw', 负: 'loss' };
 
 function rankCell(team) {
-  const medal = MEDALS[team.rank];
-  return el('td', { className: 'rank-cell' }, [
+  const medalClass = MEDAL_CLASS[team.rank] ?? '';
+  return el('td', { className: medalClass ? 'rank-cell rank-cell-medal' : 'rank-cell' }, [
     el('span', {
-      className: medal ? 'rank-num rank-num-medal' : 'rank-num',
-      text: medal ?? String(team.rank),
+      className: `rank-num${medalClass ? ` rank-num-medal ${medalClass}` : ''}`,
+      text: String(team.rank),
     }),
+  ]);
+}
+
+// 榜单空态：沿用 .empty-state 结构，图标换成像素图标。
+function pixelEmpty(icon, title, hint = '') {
+  return el('div', { className: 'empty-state' }, [
+    el('div', { className: 'empty-state-icon' }, [pixelIcon(icon, { size: 26 })]),
+    el('div', { className: 'empty-state-title', text: title }),
+    hint ? el('div', { className: 'empty-state-hint', text: hint }) : null,
   ]);
 }
 
@@ -308,8 +318,14 @@ function createStandingsTable(rankedTeams, tieGroups, ctx) {
     paint(true);
   }
 
-  return el('div', { className: 'table-wrap' }, [
-    el('table', { className: 'standings-table' }, [head, tbody]),
+  return el('div', { className: 'standings-board' }, [
+    el('div', { className: 'standings-board-head' }, [
+      el('span', { className: 'px-label standings-board-label', text: 'LEAGUE TABLE' }),
+      el('span', { className: 'standings-board-meta', text: `${rankedTeams.length} TEAMS` }),
+    ]),
+    el('div', { className: 'table-wrap' }, [
+      el('table', { className: 'standings-table' }, [head, tbody]),
+    ]),
   ]);
 }
 
@@ -328,9 +344,9 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
   const bodyHost = el('div', { className: 'standings-host' }, []);
 
   if (rankedTeams.length === 0) {
-    return el('div', { className: 'panel' }, [
-      el('div', { className: 'panel-head' }, [el('h2', { text: '球队榜' })]),
-      emptyState('📊', '还没有球队数据', '开赛并录入比分后，这里会展示积分榜'),
+    return el('div', { className: 'panel standings-panel' }, [
+      el('div', { className: 'panel-head standings-head' }, [el('h2', { text: '球队榜' })]),
+      pixelEmpty('chart', '还没有球队数据', '开赛并录入比分后，这里会展示积分榜'),
     ]);
   }
 
@@ -342,15 +358,16 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
     }
     active = mode;
     for (const [key, button] of modeButtons) {
-      button.className = key === active ? 'segment is-active' : 'segment';
+      button.className = key === active ? 'segment standings-tab is-active' : 'segment standings-tab';
+      button.setAttribute('aria-selected', key === active ? 'true' : 'false');
     }
     bodyHost.replaceChildren(createStandingsTable(tables[mode].ranked ?? [], tables[mode].tieGroups ?? [], ctx));
   }
 
   const tabs = modes.length > 1
-    ? el('div', { className: 'segmented-control standings-modes', role: 'tablist' }, modes.map((mode) => {
+    ? el('div', { className: 'segmented-control standings-modes', role: 'tablist', 'aria-label': '积分榜维度切换' }, modes.map((mode) => {
         const button = el('button', {
-          className: mode === active ? 'segment is-active' : 'segment',
+          className: mode === active ? 'segment standings-tab is-active' : 'segment standings-tab',
           type: 'button',
           role: 'tab',
           'aria-selected': mode === active ? 'true' : 'false',
@@ -364,8 +381,8 @@ export function renderStandingsView(rankedTeams, onTeamClick, options = {}) {
 
   bodyHost.append(createStandingsTable(tables[active].ranked ?? [], tables[active].tieGroups ?? [], ctx));
 
-  return el('div', { className: 'panel' }, [
-    el('div', { className: 'panel-head' }, [
+  return el('div', { className: 'panel standings-panel' }, [
+    el('div', { className: 'panel-head standings-head' }, [
       el('h2', { text: '球队榜' }),
       tabs,
     ]),

@@ -2,6 +2,7 @@ import { el, teamCell } from '../ui.js';
 import { renderList } from './leaders.js';
 import { summarizeForm } from '../form.js';
 import { renderDonutChart, renderRankChart } from '../chart.js';
+import { pixelIcon } from '../pixel.js';
 
 const SCORER_COLUMNS = [
   { key: 'rank', label: '排名' },
@@ -30,6 +31,11 @@ const MVP_COLUMNS = [
   { key: 'assists', label: '助攻', animate: true },
 ];
 
+// 折叠区/面板标题的像素图标：固定 14px，金色描点。
+function panelIcon(name) {
+  return el('span', { className: 'panel-icon' }, [pixelIcon(name, { size: 14 })]);
+}
+
 function formPill(result) {
   return el('span', { className: `form-pill ${result === '胜' ? 'win' : result === '负' ? 'loss' : 'draw'}`, text: result });
 }
@@ -45,7 +51,7 @@ function formRows(form = [], onMatchClick = null) {
       formPill(item.result),
       el('span', { className: 'venue-tag', text: item.isHome ? '主' : '客' }),
       el('span', { className: 'form-opponent' }, [teamCell(item.opponent)]),
-      el('span', { className: 'form-score', text: `${item.forGoals}:${item.againstGoals}` }),
+      el('span', { className: 'form-score px-en', text: `${item.forGoals}:${item.againstGoals}` }),
     ])
   );
 }
@@ -128,7 +134,7 @@ function seasonStats(season = []) {
 
   return el('div', { className: 'stat-grid' }, tiles.map(([value, label, extra]) =>
     el('div', { className: `stat-tile ${extra}` }, [
-      el('div', { className: 'stat-value', text: value }),
+      el('div', { className: 'stat-value px-en', text: value }),
       el('div', { className: 'stat-label', text: label }),
     ])
   ));
@@ -137,13 +143,13 @@ function seasonStats(season = []) {
 function renderRecentForm(form = [], onMatchClick = null) {
   if (form.length === 0) {
     return el('div', { className: 'panel form-panel' }, [
-      el('h3', {}, [el('span', { className: 'panel-icon', text: '📈' }), el('span', { text: '近期战绩' })]),
+      el('h3', {}, [panelIcon('chart'), el('span', { text: '近期战绩' })]),
       el('p', { className: 'muted', text: '该队还没有已完成的比赛' }),
     ]);
   }
 
   return el('div', { className: 'panel form-panel' }, [
-    el('h3', {}, [el('span', { className: 'panel-icon', text: '📈' }), el('span', { text: `近期战绩（最近 ${form.length} 场）` })]),
+    el('h3', {}, [panelIcon('chart'), el('span', { text: `近期战绩（最近 ${form.length} 场）` })]),
     formSummary(summarizeForm(form), '近期'),
     el('ul', { className: 'form-list' }, formRows(form, onMatchClick)),
   ]);
@@ -173,7 +179,7 @@ function renderSeasonPanel(season = [], progression = [], totalTeams = 0, onMatc
 
   return el('details', { className: 'season-panel' }, [
     el('summary', {}, [
-      el('span', { className: 'panel-icon', text: '📊' }),
+      panelIcon('chart'),
       el('span', { text: '整个赛季' }),
       el('span', { className: 'round-count', text: season.length > 0 ? `${season.length} 场已完成` : '暂无数据' }),
     ]),
@@ -188,7 +194,7 @@ function renderSharePanel(leaders) {
 
   return el('details', { className: 'season-panel share-panel' }, [
     el('summary', {}, [
-      el('span', { className: 'panel-icon', text: '🥧' }),
+      panelIcon('ball'),
       el('span', { text: '进攻分布（进球 / 助攻占比）' }),
       el('span', { className: 'round-count', text: goalSlices.length > 0 ? `${goalSlices.length} 人进球` : '暂无' }),
     ]),
@@ -209,7 +215,7 @@ function renderSharePanel(leaders) {
 function renderDisciplinePanel(discipline = []) {
   return el('details', { className: 'season-panel discipline-panel' }, [
     el('summary', {}, [
-      el('span', { className: 'panel-icon', text: '🟨' }),
+      panelIcon('card'),
       el('span', { text: '纪律情况（红黄牌 / 停赛）' }),
       el('span', { className: 'round-count', text: discipline.length ? `${discipline.length} 人有牌` : '暂无' }),
     ]),
@@ -238,7 +244,7 @@ function renderDisciplinePanel(discipline = []) {
 
 function renderUpcoming(upcoming = []) {
   return el('div', { className: 'panel upcoming-panel' }, [
-    el('h3', {}, [el('span', { className: 'panel-icon', text: '🗓️' }), el('span', { text: '未来赛程' })]),
+    el('h3', {}, [panelIcon('calendar'), el('span', { text: '未来赛程' })]),
     upcoming.length
       ? el('ul', { className: 'upcoming-list' }, upcoming.map((item) =>
           el('li', { className: 'upcoming-row' }, [
@@ -253,15 +259,18 @@ function renderUpcoming(upcoming = []) {
 
 export function renderTeamDetailView(team, leaders, onPlayerClick, options = {}) {
   return el('div', { className: 'team-detail' }, [
-    el('div', { className: 'panel team-detail-head' }, [
-      el('h2', {}, [teamCell(team)]),
+    el('div', { className: 'panel team-detail-head team-profile-card' }, [
+      el('div', { className: 'team-profile-top' }, [
+        el('h2', {}, [teamCell(team)]),
+        el('span', { className: 'px-label team-profile-stamp', text: 'CLUB FILE' }),
+      ]),
       el('p', { className: 'muted', text: '队内球员表现 · 近期状态 · 未来赛程' }),
     ]),
     renderRecentForm(options.form ?? [], options.onMatchClick ?? null),
     renderUpcoming(options.upcoming ?? []),
-    renderList('队内射手榜', leaders.scorerList, '该队暂无进球', SCORER_COLUMNS, '录入比分后这里会出现队内射手榜', onPlayerClick, { icon: '👟', emptyIcon: '👟' }),
-    renderList('队内助攻榜', leaders.assistList, '该队暂无助攻', ASSIST_COLUMNS, '录入助攻后这里会出现队内助攻榜', onPlayerClick, { icon: '🎯', emptyIcon: '🎯' }),
-    renderList('队内 MVP 榜', leaders.mvpList ?? [], '该队暂无 MVP', MVP_COLUMNS, '录入比赛 MVP 后这里会出现队内 MVP 榜', onPlayerClick, { icon: '⭐', emptyIcon: '⭐' }),
+    renderList('队内射手榜', leaders.scorerList, '该队暂无进球', SCORER_COLUMNS, '录入比分后这里会出现队内射手榜', onPlayerClick, { icon: 'boot', emptyIcon: 'boot', primary: 'goals', tag: 'CLUB' }),
+    renderList('队内助攻榜', leaders.assistList, '该队暂无助攻', ASSIST_COLUMNS, '录入助攻后这里会出现队内助攻榜', onPlayerClick, { icon: 'net', emptyIcon: 'net', primary: 'assists', tag: 'CLUB' }),
+    renderList('队内 MVP 榜', leaders.mvpList ?? [], '该队暂无 MVP', MVP_COLUMNS, '录入比赛 MVP 后这里会出现队内 MVP 榜', onPlayerClick, { icon: 'star', emptyIcon: 'star', primary: 'count', tag: 'CLUB' }),
     renderSharePanel(leaders),
     renderSeasonPanel(options.season ?? [], options.progression ?? [], options.totalTeams ?? 0, options.onMatchClick ?? null),
     renderDisciplinePanel(options.discipline ?? []),

@@ -36,3 +36,14 @@ npm test
 
 仓库根目录可直接作为 Pages 源，不需要构建步骤。
 在 GitHub 仓库设置里把 Pages 来源指向 `main` 分支的 `/ (root)`。
+
+## 像素 / 常规双主题
+
+页面右上角有一个风格切换按钮，可以在像素风与原来的浅色常规风之间切换，
+选择保存在 `localStorage` 的 `efootball-ui:theme`（与联赛存档分开）。
+默认是常规模式；像素模式是可选皮肤。若希望默认像素风，把 `src/theme.js`
+里的 `DEFAULT_THEME = 'classic'` 改成 `'pixel'`。
+
+像素模式包含：游戏 HUD 与主菜单、分段赛季进度、选队大厅、街机比分录入、
+电子排行榜、体育报刊式新闻、像素颁奖与荣誉档案，以及本地生成的像素队徽和
+Cubic 11 / Press Start 2P 像素字体。常规模式复用原有 `styles.css` 的浅色视觉。

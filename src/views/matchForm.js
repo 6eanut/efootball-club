@@ -1,4 +1,5 @@
 import { el, teamCell } from '../ui.js';
+import { pixelIcon } from '../pixel.js';
 import { cardTotals } from '../discipline.js';
 import { validateContributionTotals, validateMvpSelection } from '../leaders.js';
 import { renderHeadToHead } from './nextMatch.js';
@@ -9,6 +10,28 @@ function createEntryList(items = []) {
 
 function createCardList(items = []) {
   return (Array.isArray(items) ? items : []).map((item) => ({ name: item.name ?? '', yellow: item.yellow ?? 0, red: item.red ?? 0 }));
+}
+
+function panelTitle(icon, text) {
+  return el('h3', {}, [
+    el('span', { className: 'match-panel-icon' }, [pixelIcon(icon, { size: 16 })]),
+    el('span', { text }),
+  ]);
+}
+
+function sectionHead(icon, title, tag) {
+  return el('div', { className: 'match-section-head match-form-events-head' }, [
+    el('span', { className: 'match-section-icon' }, [pixelIcon(icon, { size: 14 })]),
+    el('span', { className: 'match-section-title', text: title }),
+    el('span', { className: 'match-section-tag px-label', text: tag }),
+  ]);
+}
+
+function addButton(label, onClick) {
+  return el('button', { className: 'button match-add-button', type: 'button', onClick }, [
+    el('span', { className: 'match-add-icon' }, [pixelIcon('plus', { size: 12 })]),
+    el('span', { text: label }),
+  ]);
 }
 
 export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensions = [], h2h = null, onMatchClick = null }) {
@@ -29,7 +52,7 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
   };
 
   const error = el('div', { className: 'error' });
-  const root = el('div', { className: 'panel' });
+  const root = el('div', { className: 'panel match-form' });
 
   const knownHome = knownPlayers?.[match.homeTeam] ?? [];
   const knownAway = knownPlayers?.[match.awayTeam] ?? [];
@@ -39,7 +62,7 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
   const mvpListId = `dl-${match.id}-mvp`;
 
   function nameInput(value, listId, onInput) {
-    const input = el('input', { type: 'text', value, onInput });
+    const input = el('input', { type: 'text', className: 'match-name-input', value, onInput });
     if (listId) {
       input.setAttribute('list', listId);
     }
@@ -84,7 +107,7 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
 
   function makeEntryRow(list, index, label, listId) {
     const row = list[index];
-    return el('div', { className: 'row-card compact' }, [
+    return el('div', { className: 'row-card compact match-entry-row' }, [
       el('div', { className: 'field-grid' }, [
         el('label', { className: 'field' }, [
           el('span', { text: `${label} ${index + 1} 球员` }),
@@ -98,6 +121,7 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
             type: 'number',
             min: '0',
             step: '1',
+            className: 'match-count-input',
             value: String(row.count),
             onInput: (event) => {
               row.count = Number(event.target.value || 0);
@@ -106,26 +130,35 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
         ]),
       ]),
       el('button', {
-        className: 'button ghost',
+        className: 'button ghost match-delete-button',
         type: 'button',
-        text: '删除',
         onClick: () => {
           list.splice(index, 1);
           render();
         },
-      }),
+      }, [
+        el('span', { className: 'match-delete-icon' }, [pixelIcon('close', { size: 10 })]),
+        el('span', { text: '删除' }),
+      ]),
     ]);
   }
 
   function makeCardRow(list, index, label, listId) {
     const row = list[index];
-    return el('div', { className: 'row-card compact' }, [
-      el('div', { className: 'field-grid' }, [
+    return el('div', { className: 'row-card compact match-card-row' }, [
+      el('div', { className: 'field-grid is-card' }, [
         el('label', { className: 'field' }, [el('span', { text: `${label} 球员` }), nameInput(row.name, listId, (event) => { row.name = event.target.value; })]),
-        el('label', { className: 'field' }, [el('span', { text: '黄牌' }), el('input', { type: 'number', min: '0', step: '1', value: String(row.yellow), onInput: (event) => { row.yellow = Number(event.target.value || 0); } })]),
-        el('label', { className: 'field' }, [el('span', { text: '红牌' }), el('input', { type: 'number', min: '0', step: '1', value: String(row.red), onInput: (event) => { row.red = Number(event.target.value || 0); } })]),
+        el('label', { className: 'field' }, [el('span', { text: '黄牌' }), el('input', { type: 'number', min: '0', step: '1', className: 'match-count-input', value: String(row.yellow), onInput: (event) => { row.yellow = Number(event.target.value || 0); } })]),
+        el('label', { className: 'field' }, [el('span', { text: '红牌' }), el('input', { type: 'number', min: '0', step: '1', className: 'match-count-input', value: String(row.red), onInput: (event) => { row.red = Number(event.target.value || 0); } })]),
       ]),
-      el('button', { className: 'button ghost', type: 'button', text: '删除', onClick: () => { list.splice(index, 1); render(); } }),
+      el('button', {
+        className: 'button ghost match-delete-button',
+        type: 'button',
+        onClick: () => { list.splice(index, 1); render(); },
+      }, [
+        el('span', { className: 'match-delete-icon' }, [pixelIcon('close', { size: 10 })]),
+        el('span', { text: '删除' }),
+      ]),
     ]);
   }
 
@@ -137,117 +170,127 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
     return el('div', { className: 'match-list' }, list.map((_, index) => makeCardRow(list, index, label, listId)));
   }
 
+  function scoreField(label, value, onInput) {
+    return el('label', { className: 'field score-field' }, [
+      el('span', { text: label }),
+      el('input', {
+        type: 'number',
+        min: '0',
+        step: '1',
+        className: 'score-input',
+        inputMode: 'numeric',
+        value: String(value),
+        onInput,
+      }),
+    ]);
+  }
+
   function render() {
     root.replaceChildren(
       el('div', { className: 'match-form-head' }, [
-        el('div', { className: 'match-form-kicker', text: `第 ${match.round} 轮 · 第 ${match.matchNumber} 场` }),
+        el('div', { className: 'match-form-kicker' }, [
+          el('span', { className: 'px-label', text: 'MATCHDAY' }),
+          el('span', { text: `第 ${match.round} 轮 · 第 ${match.matchNumber} 场` }),
+        ]),
         el('div', { className: 'match-form-versus' }, [
           el('div', { className: 'match-form-side' }, [
             el('span', { className: 'match-form-venue', text: '主' }),
             teamCell(match.homeTeam),
           ]),
-          el('span', { className: 'match-form-vs', text: 'VS' }),
+          el('div', { className: 'match-form-center' }, [
+            el('span', { className: 'match-form-vs px-en', text: 'VS' }),
+            el('div', { className: 'match-score-grid' }, [
+              scoreField('主队比分', state.homeGoals, (event) => {
+                state.homeGoals = Number(event.target.value || 0);
+              }),
+              scoreField('客队比分', state.awayGoals, (event) => {
+                state.awayGoals = Number(event.target.value || 0);
+              }),
+            ]),
+          ]),
           el('div', { className: 'match-form-side is-away' }, [
             el('span', { className: 'match-form-venue', text: '客' }),
             teamCell(match.awayTeam),
           ]),
         ]),
       ]),
-      suspensions.length ? el('div', { className: 'error', text: `停赛提醒：${suspensions.map((item) => `${item.name}（${item.team}，还需 ${item.pendingSuspension} 场）`).join('、')}` }) : null,
+      suspensions.length
+        ? el('div', { className: 'error match-alert' }, [
+            el('span', { className: 'match-alert-icon' }, [pixelIcon('warning', { size: 14 })]),
+            el('span', { text: `停赛提醒：${suspensions.map((item) => `${item.name}（${item.team}，还需 ${item.pendingSuspension} 场）`).join('、')}` }),
+          ])
+        : null,
       h2h ? renderHeadToHead(h2h, onMatchClick) : null,
-      el('div', { className: 'match-score-grid' }, [
-        el('label', { className: 'field' }, [
-          el('span', { text: '主队比分' }),
-          el('input', {
-            type: 'number',
-            min: '0',
-            step: '1',
-            value: String(state.homeGoals),
-            onInput: (event) => {
-              state.homeGoals = Number(event.target.value || 0);
-            },
-          }),
-        ]),
-        el('label', { className: 'field' }, [
-          el('span', { text: '客队比分' }),
-          el('input', {
-            type: 'number',
-            min: '0',
-            step: '1',
-            value: String(state.awayGoals),
-            onInput: (event) => {
-              state.awayGoals = Number(event.target.value || 0);
-            },
-          }),
-        ]),
-      ]),
-      el('div', { className: 'panel' }, [
-        el('h3', { text: '全场 MVP' }),
-        el('div', { className: 'field-grid' }, [
-          el('label', { className: 'field' }, [
-            el('span', { text: 'MVP 球员' }),
-            nameInput(state.mvp.name, mvpListId, (event) => {
-              state.mvp.name = event.target.value;
-            }),
-          ]),
-          el('label', { className: 'field' }, [
-            el('span', { text: 'MVP 球队' }),
-            el('select', {
-              value: state.mvp.team,
-              onChange: (event) => {
-                state.mvp.team = event.target.value;
-              },
-            }, [
-              el('option', { value: match.homeTeam, text: match.homeTeam }),
-              el('option', { value: match.awayTeam, text: match.awayTeam }),
+      el('div', { className: 'match-form-events' }, [
+        sectionHead('whistle', '比赛事件', 'MATCH EVENTS'),
+        el('div', { className: 'panel match-mvp-panel' }, [
+          panelTitle('star', '全场 MVP'),
+          el('div', { className: 'field-grid' }, [
+            el('label', { className: 'field' }, [
+              el('span', { text: 'MVP 球员' }),
+              nameInput(state.mvp.name, mvpListId, (event) => {
+                state.mvp.name = event.target.value;
+              }),
+            ]),
+            el('label', { className: 'field' }, [
+              el('span', { text: 'MVP 球队' }),
+              el('select', {
+                value: state.mvp.team,
+                onChange: (event) => {
+                  state.mvp.team = event.target.value;
+                },
+              }, [
+                el('option', { value: match.homeTeam, text: match.homeTeam }),
+                el('option', { value: match.awayTeam, text: match.awayTeam }),
+              ]),
+            ]),
+            el('label', { className: 'field' }, [
+              el('span', { text: 'MVP 评分' }),
+              el('input', {
+                type: 'number',
+                min: '0',
+                max: '10',
+                step: '0.1',
+                className: 'match-count-input',
+                value: String(state.mvp.score),
+                onInput: (event) => {
+                  state.mvp.score = Number(event.target.value || 0);
+                },
+              }),
             ]),
           ]),
-          el('label', { className: 'field' }, [
-            el('span', { text: 'MVP 评分' }),
-            el('input', {
-              type: 'number',
-              min: '0',
-              max: '10',
-              step: '0.1',
-              value: String(state.mvp.score),
-              onInput: (event) => {
-                state.mvp.score = Number(event.target.value || 0);
-              },
-            }),
+        ]),
+        el('div', { className: 'grid-two match-events-grid' }, [
+          el('div', { className: 'panel match-entry-panel is-home' }, [
+            panelTitle('jersey', '主队进球与助攻'),
+            renderRows(state.homeScorers, '进球', homeListId),
+            addButton('添加进球球员', () => { state.homeScorers.push({ name: '', count: 0 }); render(); }),
+            renderRows(state.homeAssists, '助攻', homeListId),
+            addButton('添加助攻球员', () => { state.homeAssists.push({ name: '', count: 0 }); render(); }),
+            el('h4', { text: '牌务记录' }),
+            renderCardRows(state.homePlayerCards, '牌务', homeListId),
+            addButton('添加牌务球员', () => { state.homePlayerCards.push({ name: '', yellow: 0, red: 0 }); render(); }),
           ]),
-        ]),
-      ]),
-      el('div', { className: 'grid-two' }, [
-        el('div', { className: 'panel' }, [
-          el('h3', { text: '主队进球与助攻' }),
-          renderRows(state.homeScorers, '进球', homeListId),
-          el('button', { className: 'button', type: 'button', text: '添加进球球员', onClick: () => { state.homeScorers.push({ name: '', count: 0 }); render(); } }),
-          renderRows(state.homeAssists, '助攻', homeListId),
-          el('button', { className: 'button', type: 'button', text: '添加助攻球员', onClick: () => { state.homeAssists.push({ name: '', count: 0 }); render(); } }),
-          el('h4', { text: '牌务记录' }),
-          renderCardRows(state.homePlayerCards, '牌务', homeListId),
-          el('button', { className: 'button', type: 'button', text: '添加牌务球员', onClick: () => { state.homePlayerCards.push({ name: '', yellow: 0, red: 0 }); render(); } }),
-        ]),
-        el('div', { className: 'panel' }, [
-          el('h3', { text: '客队进球与助攻' }),
-          renderRows(state.awayScorers, '进球', awayListId),
-          el('button', { className: 'button', type: 'button', text: '添加进球球员', onClick: () => { state.awayScorers.push({ name: '', count: 0 }); render(); } }),
-          renderRows(state.awayAssists, '助攻', awayListId),
-          el('button', { className: 'button', type: 'button', text: '添加助攻球员', onClick: () => { state.awayAssists.push({ name: '', count: 0 }); render(); } }),
-          el('h4', { text: '牌务记录' }),
-          renderCardRows(state.awayPlayerCards, '牌务', awayListId),
-          el('button', { className: 'button', type: 'button', text: '添加牌务球员', onClick: () => { state.awayPlayerCards.push({ name: '', yellow: 0, red: 0 }); render(); } }),
+          el('div', { className: 'panel match-entry-panel is-away' }, [
+            panelTitle('jersey', '客队进球与助攻'),
+            renderRows(state.awayScorers, '进球', awayListId),
+            addButton('添加进球球员', () => { state.awayScorers.push({ name: '', count: 0 }); render(); }),
+            renderRows(state.awayAssists, '助攻', awayListId),
+            addButton('添加助攻球员', () => { state.awayAssists.push({ name: '', count: 0 }); render(); }),
+            el('h4', { text: '牌务记录' }),
+            renderCardRows(state.awayPlayerCards, '牌务', awayListId),
+            addButton('添加牌务球员', () => { state.awayPlayerCards.push({ name: '', yellow: 0, red: 0 }); render(); }),
+          ]),
         ]),
       ]),
       error,
       datalist(homeListId, knownHome),
       datalist(awayListId, knownAway),
       datalist(mvpListId, knownMvp),
-      el('div', { className: 'toolbar' }, [
+      el('div', { className: 'toolbar match-form-toolbar' }, [
         el('button', {
-          className: 'button primary',
+          className: 'button primary match-save-button',
           type: 'button',
-          text: '保存比赛',
           onClick: () => {
             const homePlayerCards = readCardEntries(state.homePlayerCards);
             const awayPlayerCards = readCardEntries(state.awayPlayerCards);
@@ -290,8 +333,11 @@ export function openMatchForm(match, { onSave, onCancel, knownPlayers, suspensio
             }
             onSave(nextMatch);
           },
-        }),
-        el('button', { className: 'button', type: 'button', text: '取消', onClick: onCancel }),
+        }, [
+          el('span', { className: 'match-save-icon' }, [pixelIcon('save', { size: 14 })]),
+          el('span', { text: '保存比赛' }),
+        ]),
+        el('button', { className: 'button match-cancel-button', type: 'button', text: '取消', onClick: onCancel }),
       ])
     );
   }

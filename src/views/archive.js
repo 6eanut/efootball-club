@@ -6,6 +6,28 @@
 
 import { el, emptyState, teamBadge } from '../ui.js';
 import { computeCoachRecords } from '../coaches.js';
+import { pixelIcon, emojiIcon } from '../pixel.js';
+
+// Emoji 只作为无障碍语义留在 sr-only 里，画面上出现的是像素图标。
+function srOnly(emoji) {
+  return el('span', { className: 'sr-only', text: emoji });
+}
+
+function pxIcon(name, size, className = '') {
+  return el('span', { className: className, 'aria-hidden': 'true' }, [
+    pixelIcon(name, { size }),
+  ]);
+}
+
+// 空状态图标同样换成像素画：emptyState 只收文字图标，图标在视图内补进去。
+function iconEmpty(iconName, title, hint) {
+  const node = emptyState('', title, hint);
+  const box = node.querySelector('.empty-state-icon');
+  if (box) {
+    box.append(pixelIcon(iconName, { size: 34 }));
+  }
+  return node;
+}
 
 function percentOf(rate) {
   return rate > 0 ? `${Math.round(rate * 100)}%` : '0%';
@@ -46,22 +68,24 @@ function honorBlock(profile) {
 
   const titleRows = profile.titles.map((item) =>
     el('li', { className: 'honor-title' }, [
-      el('span', { className: 'honor-cup', text: '🏆' }),
+      el('span', { className: 'honor-cup', 'aria-hidden': 'true' }, [pixelIcon('trophy', { size: 16 })]),
+      srOnly('🏆'),
       el('span', { className: 'honor-title-season', text: item.seasonLabel }),
       teamChip(item.team),
       sweepIds.has(item.seasonId) ? el('span', { className: 'honor-sweep', text: '包揽前三' }) : null,
     ])
   );
 
-  const minorItem = (icon, label, items) => el('span', { className: 'honor-minor-item' }, [
-    el('span', { className: 'honor-minor-icon', text: icon }),
+  const minorItem = (iconName, emoji, label, items, tone = '') => el('span', { className: 'honor-minor-item' }, [
+    el('span', { className: tone ? `honor-minor-icon ${tone}` : 'honor-minor-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 14 })]),
+    srOnly(emoji),
     el('span', { text: `${label} ${items.length} 次` }),
     el('span', { className: 'honor-minor-seasons muted', text: items.map((item) => seasonNumber(item.seasonLabel)).join('、') }),
   ]);
 
   const minor = [];
-  if (profile.runnerUps.length > 0) minor.push(minorItem('🥈', '亚军', profile.runnerUps));
-  if (profile.thirds.length > 0) minor.push(minorItem('🥉', '季军', profile.thirds));
+  if (profile.runnerUps.length > 0) minor.push(minorItem('medal', '🥈', '亚军', profile.runnerUps, 'is-silver'));
+  if (profile.thirds.length > 0) minor.push(minorItem('medal', '🥉', '季军', profile.thirds, 'is-bronze'));
 
   return el('div', { className: 'arc-honors' }, [
     el('div', { className: 'arc-honors-head' }, [
@@ -80,18 +104,22 @@ function honorBlock(profile) {
 // 教练名旁的速览徽章：只看冠亚季，冠军用金底加重。
 function badgeRow(profile) {
   const badges = [
-    ['🏆', profile.titlesCount, '冠军'],
-    ['🥈', profile.runnerUpCount, '亚军'],
-    ['🥉', profile.thirdCount, '季军'],
-  ].filter(([, count]) => count > 0);
+    ['trophy', '🏆', profile.titlesCount, '冠军'],
+    ['medal', '🥈', profile.runnerUpCount, '亚军'],
+    ['medal', '🥉', profile.thirdCount, '季军'],
+  ].filter(([, , count]) => count > 0);
 
   if (badges.length === 0) {
     return el('span', { className: 'coach-badges muted', text: '暂无冠亚季军' });
   }
 
-  return el('span', { className: 'coach-badges' }, badges.map(([icon, count, label]) =>
-    el('span', { className: label === '冠军' ? 'coach-badge is-title' : 'coach-badge', title: label }, [
-      el('span', { className: 'coach-badge-icon', text: icon }),
+  return el('span', { className: 'coach-badges' }, badges.map(([iconName, emoji, count, label]) =>
+    el('span', {
+      className: label === '冠军' ? 'coach-badge is-title' : label === '亚军' ? 'coach-badge is-silver' : 'coach-badge is-bronze',
+      title: label,
+    }, [
+      el('span', { className: 'coach-badge-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 14 })]),
+      srOnly(emoji),
       el('span', { className: 'coach-badge-count', text: `×${count}` }),
     ])
   ));
@@ -142,19 +170,42 @@ function coachStats(profile) {
   ]);
 }
 
-// 积分榜里的紧凑奖牌：前三放奖杯，其余写名次。
+// 积分榜里的紧凑奖牌：前三放像素奖杯/奖牌，其余写名次。
 function rankMedal(rank) {
   if (rank <= 3) {
-    return el('span', { className: 'rank-num rank-num-medal', text: ['🏆', '🥈', '🥉'][rank - 1] });
+    const iconName = rank === 1 ? 'trophy' : 'medal';
+    return el('span', { className: `rank-num rank-num-medal arc-rank-medal is-${rank}` }, [
+      el('span', { className: 'arc-rank-medal-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 14 })]),
+      srOnly(['🏆', '🥈', '🥉'][rank - 1]),
+    ]);
   }
   return el('span', { className: 'rank-num', text: String(rank) });
 }
 
 // 一支队在本赛季名次上的荣誉：冠军金黄、亚军银灰、季军铜色，其余淡色写名次。
+// sr-only 里的 Emoji 文案保持「🏆 冠军」原样，测试与读屏都还能读到它。
 function teamHonorTag(row) {
-  if (row.champion) return el('span', { className: 'arc-rank is-1', text: '🏆 冠军' });
-  if (row.runnerUp) return el('span', { className: 'arc-rank is-2', text: '🥈 亚军' });
-  if (row.third) return el('span', { className: 'arc-rank is-3', text: '🥉 季军' });
+  if (row.champion) {
+    return el('span', { className: 'arc-rank is-1' }, [
+      el('span', { className: 'arc-rank-icon', 'aria-hidden': 'true' }, [pixelIcon('trophy', { size: 14 })]),
+      srOnly('🏆'),
+      el('span', { className: 'arc-rank-label', text: ' 冠军' }),
+    ]);
+  }
+  if (row.runnerUp) {
+    return el('span', { className: 'arc-rank is-2' }, [
+      el('span', { className: 'arc-rank-icon', 'aria-hidden': 'true' }, [pixelIcon('medal', { size: 14 })]),
+      srOnly('🥈'),
+      el('span', { className: 'arc-rank-label', text: ' 亚军' }),
+    ]);
+  }
+  if (row.third) {
+    return el('span', { className: 'arc-rank is-3' }, [
+      el('span', { className: 'arc-rank-icon', 'aria-hidden': 'true' }, [pixelIcon('medal', { size: 14 })]),
+      srOnly('🥉'),
+      el('span', { className: 'arc-rank-label', text: ' 季军' }),
+    ]);
+  }
   if (Number.isFinite(row.rank)) return el('span', { className: 'arc-rank muted', text: `第 ${row.rank} 名` });
   return null;
 }
@@ -162,14 +213,17 @@ function teamHonorTag(row) {
 // 队内球员奖项也是这支队的荣誉：金靴 / 助攻王 / 金球奖，用图标低调挂在队名后面。
 function awardMarks(row) {
   const marks = [];
-  if (row.goldenBoot) marks.push(['👟', '金靴']);
-  if (row.assistCrown) marks.push(['🎯', '助攻王']);
-  if (row.fmvp) marks.push(['⭐', '金球奖']);
+  if (row.goldenBoot) marks.push(['boot', '👟', '金靴']);
+  if (row.assistCrown) marks.push(['net', '🎯', '助攻王']);
+  if (row.fmvp) marks.push(['star', '⭐', '金球奖']);
   if (marks.length === 0) {
     return null;
   }
-  return el('span', { className: 'arc-log-marks' }, marks.map(([icon, label]) =>
-    el('span', { className: 'arc-log-mark', title: label, text: icon })
+  return el('span', { className: 'arc-log-marks' }, marks.map(([iconName, emoji, label]) =>
+    el('span', { className: 'arc-log-mark', title: label }, [
+      el('span', { className: 'arc-log-mark-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 12 })]),
+      srOnly(emoji),
+    ])
   ));
 }
 
@@ -231,19 +285,20 @@ function seasonLabel(ordinals) {
 // 一支俱乐部拿过的荣誉：图标 + 次数，鼠标悬停才展开具体是哪几届拿的。
 function clubHonors(club) {
   const defs = [
-    ['champion', '🏆', '冠军'],
-    ['runnerUp', '🥈', '亚军'],
-    ['third', '🥉', '季军'],
-    ['goldenBoot', '👟', '金靴'],
-    ['assistCrown', '🎯', '助攻王'],
-    ['fmvp', '⭐', '金球奖'],
+    ['champion', 'trophy', '🏆', '冠军'],
+    ['runnerUp', 'medal', '🥈', '亚军'],
+    ['third', 'medal', '🥉', '季军'],
+    ['goldenBoot', 'boot', '👟', '金靴'],
+    ['assistCrown', 'net', '🎯', '助攻王'],
+    ['fmvp', 'star', '⭐', '金球奖'],
   ];
   const tags = defs
     .filter(([key]) => (club.honors[key] ?? []).length > 0)
-    .map(([key, icon, label]) => {
+    .map(([key, iconName, emoji, label]) => {
       const seasons = club.honors[key];
       return el('span', { className: `club-honor h-${key}`, title: seasonLabel(seasons) }, [
-        el('span', { className: 'club-honor-icon', text: icon }),
+        el('span', { className: 'club-honor-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 12 })]),
+        srOnly(emoji),
         el('span', { text: seasons.length > 1 ? `${label} ×${seasons.length}` : label }),
       ]);
     });
@@ -299,14 +354,22 @@ function coachCard(profile) {
     : null;
 
   // 卡片本身就是折叠块：外面只留姓名、冠亚季徽章与战绩，细节点开再看。
+  // 左侧的像素教练像 + MANAGER 标签，让整张卡更像一份经理档案。
   return el('details', { className: 'coach-card' }, [
     el('summary', { className: 'coach-head' }, [
-      el('div', { className: 'coach-card-head' }, [
-        el('h3', { className: 'coach-name', text: profile.name }),
-        badgeRow(profile),
+      el('div', { className: 'coach-portrait' }, [
+        el('span', { className: 'coach-portrait-frame', 'aria-hidden': 'true' }, [pixelIcon('manager', { size: 34 })]),
+        srOnly('🧑‍🏫'),
+        el('span', { className: 'coach-portrait-label px-label', text: 'MANAGER' }),
       ]),
-      el('p', { className: 'coach-record muted', text: recordLine(profile) }),
-      recordBar(profile),
+      el('div', { className: 'coach-summary-main' }, [
+        el('div', { className: 'coach-card-head' }, [
+          el('h3', { className: 'coach-name', text: profile.name }),
+          badgeRow(profile),
+        ]),
+        el('p', { className: 'coach-record muted', text: recordLine(profile) }),
+        recordBar(profile),
+      ]),
     ]),
     el('div', { className: 'coach-body' }, [
       honorBlock(profile),
@@ -387,15 +450,17 @@ function seasonCard(season, handlers) {
   const totalGoals = season.standings.reduce((sum, row) => sum + row.goalsFor, 0);
   const avgGoals = season.playedMatches > 0 ? totalGoals / season.playedMatches : 0;
 
-  const chip = (icon, text, team) => el('span', { className: 'season-chip' }, [
-    el('span', { className: 'season-chip-icon', text: icon }),
+  const chip = (iconName, emoji, text, team) => el('span', { className: 'season-chip' }, [
+    el('span', { className: 'season-chip-icon', 'aria-hidden': 'true' }, [pixelIcon(iconName, { size: 14 })]),
+    srOnly(emoji),
     team ? teamBadge(team) : null,
     el('span', { text }),
   ]);
 
   const headline = champion
     ? el('span', { className: 'season-champ' }, [
-        el('span', { className: 'season-champ-icon', text: '🏆' }),
+        el('span', { className: 'season-champ-icon', 'aria-hidden': 'true' }, [pixelIcon('trophy', { size: 16 })]),
+        srOnly('🏆'),
         teamBadge(champion.team),
         el('span', { className: 'season-champ-text', text: `${champion.team}（${champion.coach}）` }),
       ])
@@ -405,6 +470,7 @@ function seasonCard(season, handlers) {
     el('summary', { className: 'season-summary' }, [
       el('div', { className: 'season-summary-main' }, [
         el('div', { className: 'season-heading' }, [
+          el('span', { className: 'season-tape-icon', 'aria-hidden': 'true' }, [pixelIcon('play', { size: 12 })]),
           el('span', { className: 'season-ordinal', text: `第 ${season.ordinal} 赛季` }),
           el('span', { className: 'season-label muted', text: season.label }),
         ]),
@@ -420,11 +486,11 @@ function seasonCard(season, handlers) {
     ]),
     el('div', { className: 'season-detail' }, [
       el('div', { className: 'season-card-body' }, [
-        runnerUp ? chip('🥈', `亚军 ${runnerUp.team}（${runnerUp.coach}）`, runnerUp.team) : null,
-        third ? chip('🥉', `季军 ${third.team}（${third.coach}）`, third.team) : null,
-        boots ? chip('👟', `${boots.name}（${boots.team}，${boots.goals} 球）`, boots.team) : null,
-        assists ? chip('🎯', `${assists.name}（${assists.team}，${assists.assists} 次）`, assists.team) : null,
-        fmvp ? chip('⭐', `金球奖 ${fmvp.name}（${fmvp.team}，${fmvp.coach}）`, fmvp.team) : null,
+        runnerUp ? chip('medal', '🥈', `亚军 ${runnerUp.team}（${runnerUp.coach}）`, runnerUp.team) : null,
+        third ? chip('medal', '🥉', `季军 ${third.team}（${third.coach}）`, third.team) : null,
+        boots ? chip('boot', '👟', `${boots.name}（${boots.team}，${boots.goals} 球）`, boots.team) : null,
+        assists ? chip('net', '🎯', `${assists.name}（${assists.team}，${assists.assists} 次）`, assists.team) : null,
+        fmvp ? chip('star', '⭐', `金球奖 ${fmvp.name}（${fmvp.team}，${fmvp.coach}）`, fmvp.team) : null,
       ]),
       el('div', { className: 'arc-meta-row' }, [
         el('span', { className: 'arc-meta-item' }, [
@@ -479,7 +545,7 @@ export function renderArchiveView({ world, current = null, onArchive, onBack, on
   return el('div', { className: 'app-shell archive-shell' }, [
     el('div', { className: 'brand-banner' }, [
       el('div', { className: 'brand-main' }, [
-        el('span', { className: 'brand-logo', text: '📚' }),
+        el('span', { className: 'brand-logo', 'aria-hidden': 'true' }, [pixelIcon('book', { size: 22 })]),
         el('div', { className: 'brand' }, [
           el('h1', { text: '足球世界 · 档案' }),
           el('p', {
@@ -506,7 +572,7 @@ export function renderArchiveView({ world, current = null, onArchive, onBack, on
         ]),
         records.seasons.length > 0
           ? el('div', { className: 'season-list' }, records.seasons.map((season) => seasonCard(season, handlers)))
-          : emptyState('🗂️', '世界档案还是空的', '打完一个赛季后，点上面的「归档本赛季」把成绩收进世界'),
+          : iconEmpty('book', '世界档案还是空的', '打完一个赛季后，点上面的「归档本赛季」把成绩收进世界'),
       ]),
 
       el('section', { className: 'archive-panel archive-coaches' }, [
@@ -516,7 +582,7 @@ export function renderArchiveView({ world, current = null, onArchive, onBack, on
         ]),
         records.coaches.length > 0
           ? el('div', { className: 'coach-grid' }, records.coaches.map(coachCard))
-          : emptyState('🧑‍🏫', '还没有教练', '归档第一个赛季后，这里会开始记录每位教练的荣誉与交手'),
+          : iconEmpty('manager', '还没有教练', '归档第一个赛季后，这里会开始记录每位教练的荣誉与交手'),
       ]),
     ]),
 
@@ -525,7 +591,7 @@ export function renderArchiveView({ world, current = null, onArchive, onBack, on
           el('div', { className: 'panel-head' }, [el('h2', { text: '世界之最' })]),
           el('ul', { className: 'fact-list' }, records.facts.map((fact) =>
             el('li', { className: 'fact-row' }, [
-              el('span', { className: 'fact-icon', text: fact.icon }),
+              el('span', { className: 'fact-icon', 'aria-hidden': 'true' }, [emojiIcon(fact.icon, { size: 18 })]),
               el('span', { className: 'fact-main' }, [
                 el('span', { className: 'fact-title', text: fact.title }),
                 el('span', { className: 'fact-detail muted', text: fact.detail }),

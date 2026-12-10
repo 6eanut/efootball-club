@@ -1,0 +1,141 @@
+/* =========================================================================
+   Pixel typography refinement.
+   The 11px pixel font is only crisp at integer multiples (22px, 33px) and is
+   hard to read at small sizes, so body copy uses a modern CJK sans while
+   display titles stay pixel. Loaded last so page styles cannot undo it.
+   ========================================================================= */
+
+html[data-ui="pixel"] body {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* --- 大标题：22px（2×11px）/ 33px（3×11px），整数倍才清晰 --- */
+html[data-ui="pixel"] .panel h2,
+html[data-ui="pixel"] .leaderboard-panel h2,
+html[data-ui="pixel"] .standings-panel h2,
+html[data-ui="pixel"] .schedule-panel h2,
+html[data-ui="pixel"] .next-panel h2,
+html[data-ui="pixel"] .news-odds h2,
+html[data-ui="pixel"] .archive-panel h2 {
+  font-family: var(--px-font-pixel);
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 400;
+}
+
+html[data-ui="pixel"] .setup-hero h1,
+html[data-ui="pixel"] .awards-hero-name {
+  font-family: var(--px-font-pixel);
+  font-size: 33px;
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+html[data-ui="pixel"] .brand h1 {
+  font-family: var(--px-font-pixel);
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+/* 大标题下的说明文字用清晰正文体 */
+html[data-ui="pixel"] .setup-hero-sub,
+html[data-ui="pixel"] .brand p,
+html[data-ui="pixel"] .brand-sub,
+html[data-ui="pixel"] .awards-hero-line,
+html[data-ui="pixel"] .awards-hero-scorer {
+  font-family: var(--px-font-read);
+}
+
+/* --- 表格与正文：统一正文体，字号不小于 12px --- */
+html[data-ui="pixel"] table,
+html[data-ui="pixel"] th,
+html[data-ui="pixel"] td,
+html[data-ui="pixel"] .field,
+html[data-ui="pixel"] .field input,
+html[data-ui="pixel"] .field select,
+html[data-ui="pixel"] .button,
+html[data-ui="pixel"] .news-card-detail,
+html[data-ui="pixel"] .news-row-detail,
+html[data-ui="pixel"] .arc-team-name,
+html[data-ui="pixel"] .coach-record,
+html[data-ui="pixel"] .season-label {
+  font-family: var(--px-font-read);
+}
+
+html[data-ui="pixel"] th {
+  font-size: 12px;
+}
+
+html[data-ui="pixel"] td {
+  font-size: 13.5px;
+}
+
+/* --- 极小标签抬到可读下限 --- */
+html[data-ui="pixel"] .px-label,
+html[data-ui="pixel"] .leaderboard-tag,
+html[data-ui="pixel"] .round-index,
+html[data-ui="pixel"] .progress-kicker,
+html[data-ui="pixel"] .status-text,
+html[data-ui="pixel"] .mini-fix-round,
+html[data-ui="pixel"] .wire-name,
+html[data-ui="pixel"] .standings-board-label,
+html[data-ui="pixel"] .standings-board-meta,
+html[data-ui="pixel"] .award-winner-index {
+  font-family: var(--px-font-read);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+html[data-ui="pixel"] .team-crest-mark {
+  font-size: max(9px, calc(var(--s) * 0.4));
+}
+
+/* 比分/比分牌数字仍用像素字，但保证不小于 11px */
+html[data-ui="pixel"] .score-input,
+html[data-ui="pixel"] .mini-vs,
+html[data-ui="pixel"] .progress-nums .done {
+  font-family: var(--px-font-en);
+}
+
+html[data-ui="pixel"] .mini-vs {
+  font-size: 22px;
+}
+
+/* 正文中文不再使用 8–9px 的像素标签 */
+html[data-ui="pixel"] .setup-help-foot {
+  font-family: var(--px-font-read);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* 表格表头与卡片次要文字：再抬一档，避免 10–11px 的中文挤在一起 */
+html[data-ui="pixel"] .table-wrap th,
+html[data-ui="pixel"] .leaderboard-table th,
+html[data-ui="pixel"] .standings-table th,
+html[data-ui="pixel"] .schedule-panel th,
+html[data-ui="pixel"] .season-table th,
+html[data-ui="pixel"] .club-table th,
+html[data-ui="pixel"] .report-team-grid th {
+  font-family: var(--px-font-read);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-ui="pixel"] .tile-more,
+html[data-ui="pixel"] .wire-edition,
+html[data-ui="pixel"] .world-strip-sub,
+html[data-ui="pixel"] .mini-team,
+html[data-ui="pixel"] .mini-unit,
+html[data-ui="pixel"] .mini-fix-vs,
+html[data-ui="pixel"] .venue-tag,
+html[data-ui="pixel"] .owner-tag {
+  font-family: var(--px-font-read);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+html[data-ui="pixel"] .team-crest-mark {
+  font-size: max(10px, calc(var(--s) * 0.42));
+}

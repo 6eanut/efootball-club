@@ -1,35 +1,49 @@
-import { el, emptyState, teamCell } from '../ui.js';
+import { el, teamCell } from '../ui.js';
 import { animateNumber } from '../animate.js';
+import { pixelIcon } from '../pixel.js';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
 const MEDAL_CLASS = ['row-medal-gold', 'row-medal-silver', 'row-medal-bronze'];
+const RANK_CLASS = ['rank-medal-gold', 'rank-medal-silver', 'rank-medal-bronze'];
 
-function numCell(value, item) {
+function numCell(value, item, extra = '') {
   return el('td', {
-    className: 'num-cell',
+    className: `num-cell${extra ? ` ${extra}` : ''}`,
     text: String(value ?? 0),
     onAfterRender: (node) => animateNumber(node, 0, Number(value ?? 0), { duration: 500 }),
   });
 }
 
 function rankCell(index) {
-  const medal = MEDALS[index];
+  const medal = index < 3;
   return el('td', { className: medal ? 'rank-cell rank-cell-medal' : 'rank-cell' }, [
-    el('span', { className: medal ? 'rank-num rank-num-medal' : 'rank-num', text: medal ?? String(index + 1) }),
+    el('span', {
+      className: medal ? `rank-num rank-num-medal ${RANK_CLASS[index]}` : 'rank-num',
+      text: String(index + 1),
+    }),
+  ]);
+}
+
+// 榜单空态：保留 .empty-state 结构与文案，图标换成像素图标。
+function pixelEmpty(icon, title, hint = '') {
+  return el('div', { className: 'empty-state leaderboard-empty' }, [
+    el('div', { className: 'empty-state-icon' }, [pixelIcon(icon, { size: 26 })]),
+    el('div', { className: 'empty-state-title', text: title }),
+    hint ? el('div', { className: 'empty-state-hint', text: hint }) : null,
   ]);
 }
 
 export function renderList(title, items, emptyText, columns, emptyHint = '', onPlayerClick, options = {}) {
   const titleNode = el('h2', {}, [
-    options.icon ? el('span', { className: 'panel-icon', text: options.icon }) : null,
+    options.icon ? el('span', { className: 'panel-icon leaderboard-icon' }, [pixelIcon(options.icon, { size: 16 })]) : null,
     el('span', { text: title }),
+    el('span', { className: 'px-label leaderboard-tag', text: options.tag ?? 'ARCADE' }),
   ]);
 
-  return el('div', { className: 'panel' }, [
+  return el('div', { className: 'panel leaderboard-panel' }, [
     titleNode,
     items.length
       ? el('div', { className: 'table-wrap' }, [
-          el('table', {}, [
+          el('table', { className: 'leaderboard-table' }, [
             el('thead', {}, [
               el('tr', {}, [
                 ...columns.map((column) => el('th', { text: column.label })),
@@ -58,18 +72,18 @@ export function renderList(title, items, emptyText, columns, emptyHint = '', onP
               }
               const value = item[column.key];
               if (column.animate) {
-                return numCell(value, item);
+                return numCell(value, item, column.key === options.primary ? 'leader-primary' : '');
               }
               return el('td', { text: column.format ? column.format(value, item) : String(value ?? 0) });
             })))),
           ]),
         ])
-      : emptyState(options.emptyIcon ?? '🏅', emptyText, emptyHint),
+      : pixelEmpty(options.emptyIcon ?? 'medal', emptyText, emptyHint),
   ]);
 }
 
 export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
-  const grid = el('div', { className: 'grid-three' }, [
+  const grid = el('div', { className: 'grid-three leaders-grid' }, [
     renderList('射手榜', leaders.scorerList, '暂无进球记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -78,7 +92,7 @@ export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
       { key: 'assists', label: '助攻', animate: true },
       { key: 'mvpCount', label: 'MVP 场次', animate: true },
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
-    ], '录入比赛比分后，射手榜会在这里出现', onPlayerClick, { icon: '👟', emptyIcon: '👟' }),
+    ], '录入比赛比分后，射手榜会在这里出现', onPlayerClick, { icon: 'boot', emptyIcon: 'boot', primary: 'goals', tag: 'BOOT' }),
     renderList('助攻榜', leaders.assistList, '暂无助攻记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -87,7 +101,7 @@ export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
       { key: 'goals', label: '进球', animate: true },
       { key: 'mvpCount', label: 'MVP 场次', animate: true },
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
-    ], '录入比赛助攻后，助攻榜会在这里出现', onPlayerClick, { icon: '🎯', emptyIcon: '🎯' }),
+    ], '录入比赛助攻后，助攻榜会在这里出现', onPlayerClick, { icon: 'net', emptyIcon: 'net', primary: 'assists', tag: 'ASSIST' }),
     renderList('MVP榜', leaders.mvpList ?? [], '暂无全场最佳记录', [
       { key: 'rank', label: '排名' },
       { key: 'name', label: '球员' },
@@ -96,7 +110,7 @@ export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
       { key: 'averageScore', label: 'MVP 平均分', format: (value) => (Number.isFinite(value) ? value.toFixed(2) : '0.00') },
       { key: 'goals', label: '进球', animate: true },
       { key: 'assists', label: '助攻', animate: true },
-    ], '录入比赛时填写全场最佳后会在这里出现', onPlayerClick, { icon: '⭐', emptyIcon: '⭐' }),
+    ], '录入比赛时填写全场最佳后会在这里出现', onPlayerClick, { icon: 'star', emptyIcon: 'star', primary: 'count', tag: 'MVP' }),
   ]);
 
   if (!onOpenRename) {
@@ -108,10 +122,12 @@ export function renderLeadersView(leaders, onPlayerClick, onOpenRename = null) {
       el('button', {
         className: 'leaders-rename-entry',
         type: 'button',
-        text: '球员改名',
         title: '按球队选择球员，再输入新名字',
         onClick: () => onOpenRename(),
-      }),
+      }, [
+        pixelIcon('edit', { size: 12 }),
+        el('span', { text: '球员改名' }),
+      ]),
     ]),
     grid,
   ]);

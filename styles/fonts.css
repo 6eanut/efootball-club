@@ -1,0 +1,21 @@
+/* Pixel fonts, self-hosted so the site renders fully offline on GitHub Pages.
+   Cubic 11 — SIL OFL 1.1, by TakWolf (single-file CJK pixel font, ~390 KB)
+   https://github.com/TakWolf/fusion-pixel-font/tree/master/assets/fonts/cubic-11
+   Press Start 2P — SIL OFL 1.1, by Google Inc.
+   License texts live next to the font files in assets/fonts/. */
+
+@font-face {
+  font-family: "Cubic 11";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../assets/fonts/cubic-11.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../assets/fonts/press-start-2p.woff2) format("woff2");
+}

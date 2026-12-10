@@ -1,11 +1,12 @@
 import { el, teamCell } from '../ui.js';
 import { teamRowClass } from '../teams.js';
+import { pixelIcon } from '../pixel.js';
 
 const RESULT_CLASS = { 胜: 'success', 负: 'error', 平: 'warning' };
 
 function heroStat(value, label, extra = '') {
   return el('div', { className: `hero-stat ${extra}`.trim() }, [
-    el('span', { className: 'stat-value', text: String(value) }),
+    el('span', { className: 'stat-value px-en', text: String(value) }),
     el('span', { className: 'stat-label', text: label }),
   ]);
 }
@@ -13,7 +14,7 @@ function heroStat(value, label, extra = '') {
 function metaChip(label, value) {
   return el('span', { className: 'hero-meta-chip' }, [
     el('span', { className: 'hero-meta-label', text: label }),
-    el('span', { className: 'hero-meta-value', text: String(value) }),
+    el('span', { className: 'hero-meta-value px-en', text: String(value) }),
   ]);
 }
 
@@ -24,10 +25,13 @@ function playerHero(detail) {
   const involvements = detail.goalInvolvements ?? detail.goals + detail.assists;
   const average = detail.mvpCount > 0 ? detail.averageScore.toFixed(2) : '—';
 
-  return el('div', { className: 'panel player-hero' }, [
+  return el('div', { className: 'panel player-hero player-file-card' }, [
     el('div', { className: 'player-hero-top' }, [
       el('div', { className: 'player-hero-id' }, [
-        el('h2', { text: detail.name }),
+        el('h2', {}, [
+          el('span', { className: 'player-hero-jersey', 'aria-hidden': 'true' }, [pixelIcon('jersey', { size: 18 })]),
+          el('span', { text: detail.name }),
+        ]),
         el('div', { className: 'player-hero-team' }, [teamCell(detail.team)]),
       ]),
       el('div', { className: 'player-hero-stats' }, [
@@ -73,7 +77,7 @@ function matchRow(line) {
 export function renderPlayerDetailView(detail) {
   return el('div', { className: 'player-detail' }, [
     playerHero(detail),
-    el('div', { className: 'panel' }, [
+    el('div', { className: 'panel player-log-panel' }, [
       el('h3', { text: '赛季出场明细' }),
       detail.matches.length
         ? el('div', { className: 'table-wrap' }, [

@@ -3,8 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eaeff8" />
+    <meta
+      name="description"
+      content="一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版），支持像素 / 常规双主题。"
+    />
     <title>eFootball League</title>
+    <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles/fonts.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/theme.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/shell.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/dashboard.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/setup.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/match.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/standings.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/news.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/awards.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/typography.css" />
+    <link rel="stylesheet" href="./styles/classic.css" />
+    <script>
+      // 在首屏绘制前恢复上次的风格，避免像素/常规两套 CSS 同时生效造成闪烁。
+      try {
+        var savedUi = localStorage.getItem('efootball-ui:theme');
+        var ui = savedUi === 'pixel' ? 'pixel' : 'classic';
+        document.documentElement.dataset.ui = ui;
+        if (ui === 'classic') {
+          document.querySelectorAll('link[data-pixel-theme]').forEach(function (link) { link.disabled = true; });
+        }
+      } catch (error) { /* 无痕模式下忽略 */ }
+    </script>
   </head>
   <body>
     <div id="app"></div>
