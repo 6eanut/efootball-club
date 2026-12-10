@@ -1094,3 +1094,19 @@ body .ui-theme-toggle:focus-visible {
   outline: 2px solid var(--px-gold);
   outline-offset: 3px;
 }
+
+/* 深色队徽（尤文、热刺等黑/深蓝主体）在深色底上会看不见，换成浅色底板。
+   浅色底板上的透明孔洞正好充当白/浅色部分，主体轮廓更清楚。 */
+body .team-crest.crest-plate-light {
+  background: #ded9c6;
+  border-color: var(--px-line-dark);
+  box-shadow: inset 0 0 0 1px rgba(7, 12, 17, 0.35), 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+body .team-crest.crest-plate-light .team-crest-mark {
+  color: var(--px-ink);
+}
+
+body .team-crest.crest-plate-light .team-crest-img {
+  filter: none;
+}
