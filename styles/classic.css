@@ -716,3 +716,33 @@ html[data-ui="classic"] .h2h-chip-icon,
 html[data-ui="classic"] .h2h-highlights-title .px-icon {
   display: none;
 }
+
+
+/* 常规模式也用两列球员榜，姓名保持横向排布 */
+html[data-ui="classic"] .leaders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+html[data-ui="classic"] .leaderboard-table td:nth-child(2),
+html[data-ui="classic"] .leaderboard-table th:nth-child(2) {
+  min-width: 112px;
+}
+
+html[data-ui="classic"] .leaderboard-table .player-link {
+  white-space: nowrap;
+}
+
+@media (min-width: 1800px) {
+  html[data-ui="classic"] .leaders-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1199px) {
+  html[data-ui="classic"] .leaders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

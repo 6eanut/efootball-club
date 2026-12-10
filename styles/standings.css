@@ -1547,3 +1547,41 @@ body .leaders-view {
     width: 100%;
   }
 }
+
+/* 球员榜布局修正：三张榜在宽屏用两列，超宽屏才三列；
+   球员姓名单元格保留横向最小宽度，避免窄列把中文姓名逐字竖排。 */
+body .leaders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+body .leaderboard-table td:nth-child(2),
+body .leaderboard-table th:nth-child(2) {
+  min-width: 96px;
+}
+
+body .leaderboard-table .player-link,
+body .leaderboard-table td:nth-child(2) > span {
+  white-space: nowrap;
+}
+
+@media (min-width: 1800px) {
+  body .leaders-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1199px) {
+  body .leaders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  body .leaderboard-table td:nth-child(2),
+  body .leaderboard-table th:nth-child(2) {
+    min-width: 0;
+  }
+}
