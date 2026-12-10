@@ -5,6 +5,7 @@ import { clearState, loadState, parseBackup, renamePlayer, saveState, serializeS
 import { clear, el } from './ui.js';
 import { fadeIn } from './animate.js';
 import { iconText, pixelIcon } from './pixel.js';
+import { applyTheme, createThemeToggle, getTheme } from './theme.js';
 import { showToast } from './toast.js';
 import { renderSetupView } from './views/setup.js';
 import { renderDashboard } from './views/dashboard.js';
@@ -28,6 +29,7 @@ import { computeOdds } from './odds.js';
 import { buildAwardSummary, isSeasonFinished } from './awards.js';
 
 const app = document.querySelector('#app');
+applyTheme(getTheme());
 let activeTab = 'dashboard';
 let state = loadState();
 let world = loadWorld();
@@ -518,18 +520,18 @@ function worldStrip() {
 
 function renderArchive() {
   clear(app);
-  app.append(
-    renderArchiveView({
-      world,
-      current: archiveCurrent(),
-      onArchive: () => archiveSeason(),
-      onBack: closeArchive,
-      onExportWorld: exportWorld,
-      onImportWorld: importWorld,
-      onExportSeason: exportSeason,
-      onRemoveSeason: removeArchivedSeason,
-    })
-  );
+  const archiveView = renderArchiveView({
+    world,
+    current: archiveCurrent(),
+    onArchive: () => archiveSeason(),
+    onBack: closeArchive,
+    onExportWorld: exportWorld,
+    onImportWorld: importWorld,
+    onExportSeason: exportSeason,
+    onRemoveSeason: removeArchivedSeason,
+  });
+  archiveView.prepend(el('div', { className: 'page-topbar' }, [el('span', { className: 'page-topbar-spacer' }), createThemeToggle(() => render())]));
+  app.append(archiveView);
 }
 
 function renderSetup() {
@@ -541,16 +543,16 @@ function renderSetup() {
     teamsA: ['皇家马德里', '拜仁慕尼黑', '曼城', '阿森纳'],
     teamsB: ['巴塞罗那', '巴黎圣日耳曼', '利物浦', '国际米兰'],
   };
-  app.append(
-    renderSetupView({
-      onStart: startLeague,
-      sampleConfig,
-      onImport: importBackup,
-      coaches: previousCoaches(world),
-      archiveCount: world.seasons.length,
-      onOpenArchive: openArchive,
-    })
-  );
+  const setupView = renderSetupView({
+    onStart: startLeague,
+    sampleConfig,
+    onImport: importBackup,
+    coaches: previousCoaches(world),
+    archiveCount: world.seasons.length,
+    onOpenArchive: openArchive,
+  });
+  setupView.prepend(el('div', { className: 'page-topbar' }, [el('span', { className: 'page-topbar-spacer' }), createThemeToggle(() => render())]));
+  app.append(setupView);
 }
 
 function navItem(key, tab, label, icon) {
@@ -712,6 +714,7 @@ function renderLeague() {
           el('button', { className: 'button ghost', type: 'button', onClick: resetLeague }, [
             iconText('reset', '重置'),
           ]),
+          createThemeToggle(() => render()),
         ]),
         el('nav', { className: 'game-nav', 'aria-label': '联赛菜单' }, [
           navItem('dashboard', 'dashboard', '总览', 'menu'),

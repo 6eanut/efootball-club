@@ -1,5 +1,6 @@
 import { getTeamMark, teamCrestUrl } from './teams.js';
-import { emojiIcon } from './pixel.js';
+import { emojiIcon, pixelIcon } from './pixel.js';
+import { originalCrestUrl, pixelCrestUrl } from './crestAssets.js';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -87,19 +88,25 @@ export function createSection(title, description) {
   ]);
 }
 
-// 俱乐部徽章：直接显示队徽本体，不再套圆形底色/描边/阴影。
-// 队徽图加载失败或离线时，回退为中文缩写文字（同样不外套圈）。
+// 俱乐部徽章：优先使用随站点托管的像素队徽（原始队徽缩成 32×32 像素网格），
+// 自定义球队/离线时才回退到中文缩写或像素盾牌。
 function teamBadge(team) {
-  const fallback = el('span', { className: 'team-crest-mark', text: getTeamMark(team) });
-  const url = teamCrestUrl(team);
+  const mark = getTeamMark(team);
+  const fallback = mark === '⚽'
+    ? el('span', { className: 'team-crest-mark is-generic', 'aria-hidden': 'true' }, [pixelIcon('shield', { size: 14 })])
+    : el('span', { className: 'team-crest-mark', text: mark });
+  // 像素主题用本地生成的像素队徽；常规主题用本地缓存的原始队徽。
+  const usePixelCrest = document.documentElement?.dataset?.ui !== 'classic';
+  const localUrl = usePixelCrest ? pixelCrestUrl(team) : originalCrestUrl(team);
+  const url = localUrl || teamCrestUrl(team);
   const inner = url
     ? el('img', {
-        className: 'team-crest-img',
+        className: localUrl ? 'team-crest-img is-pixel' : 'team-crest-img',
         alt: `${team} 队徽`,
         src: url,
         loading: 'lazy',
         onLoad: () => {
-          // 队徽多为透明背景 PNG，加载成功后隐藏底层缩写，避免透字。
+          // 队徽为透明背景 PNG，加载成功后隐藏底层缩写，避免透字。
           fallback.style.display = 'none';
         },
         onError: (event) => {

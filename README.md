@@ -42,7 +42,17 @@ npm test
 在 GitHub 仓库设置里把 Pages 来源指向 `gh-pages` 分支的 `/ (root)`。
 `pixel-ui` 是开发分支；发布时把它的内容同步到 `gh-pages`。
 
-## 像素 UI
+## 像素 UI 与风格切换
+
+右上角有一个「常规风格 / 像素风格」切换按钮：像素风与浅色常规风可以随时互换，
+选择会记在 `localStorage` 的 `efootball-ui:theme`（和联赛存档分开，不影响旧档）。
+默认是像素风；如果给 mainline 提 PR 希望保持旧版外观，把 `src/theme.js` 里的
+`DEFAULT_THEME = 'pixel'` 改成 `'classic'` 即可。
+
+队徽有两套本地资源：`assets/crests/` 是 32×32 像素网格生成的像素队徽，
+`assets/crests-original/` 是缓存下来的原始 256px 队徽。像素主题用前者，
+常规主题用后者，因此离线时也不会退回外部图片站。
+
 
 - 设计契约与组件约定见 [`docs/PIXEL-DESIGN.md`](docs/PIXEL-DESIGN.md)
 - 字体：英文/比分使用 Press Start 2P，中文使用 Cubic 11 像素字体

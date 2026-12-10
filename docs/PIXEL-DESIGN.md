@@ -13,6 +13,14 @@
 - 动效：按压位移（已有 `.button:active`）、比分跳动 `px-pop`、奖杯闪光 `px-glint`、逐格淡入 `fade-in`。不要滥用扫描线。
 - 可读性优先：正文 12–14px、行高 1.7+；密集表格允许横向滚动（`.table-wrap` 已有 overflow）。
 
+## 主题切换（2026-12 增补）
+
+右上角 `ui-theme-toggle` 在像素 / 常规两套外观间切换：
+- 像素：`<link data-pixel-theme>` 全部启用，`html[data-ui="pixel"]`。
+- 常规：禁用上述像素样式表，回退 `styles.css` 原版浅色设计；`styles/classic.css` 只补新结构（HUD/导航/大厅/记分牌）的浅色样式。
+- 偏好 key：`efootball-ui:theme`；默认值集中在 `src/theme.js` 的 `DEFAULT_THEME`。
+- 队徽按主题选源：像素 `assets/crests/`，常规 `assets/crests-original/`。
+
 ## 复用件
 
 ### CSS 变量（`styles/theme.css`）

@@ -11,15 +11,27 @@
     <title>eFootball Club · 像素足球经理</title>
     <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./styles/fonts.css" />
-    <link rel="stylesheet" href="./styles/theme.css" />
-    <link rel="stylesheet" href="./styles/shell.css" />
-    <link rel="stylesheet" href="./styles/dashboard.css" />
-    <link rel="stylesheet" href="./styles/setup.css" />
-    <link rel="stylesheet" href="./styles/match.css" />
-    <link rel="stylesheet" href="./styles/standings.css" />
-    <link rel="stylesheet" href="./styles/news.css" />
-    <link rel="stylesheet" href="./styles/awards.css" />
+    <link rel="stylesheet" href="./styles/fonts.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/theme.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/shell.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/dashboard.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/setup.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/match.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/standings.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/news.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/awards.css" data-pixel-theme />
+    <link rel="stylesheet" href="./styles/classic.css" />
+    <script>
+      // 在首屏绘制前恢复上次的风格，避免像素/常规两套 CSS 同时生效造成闪烁。
+      try {
+        var savedUi = localStorage.getItem('efootball-ui:theme');
+        var ui = savedUi === 'classic' ? 'classic' : 'pixel';
+        document.documentElement.dataset.ui = ui;
+        if (ui === 'classic') {
+          document.querySelectorAll('link[data-pixel-theme]').forEach(function (link) { link.disabled = true; });
+        }
+      } catch (error) { /* 无痕模式下忽略 */ }
+    </script>
   </head>
   <body>
     <div id="app"></div>
