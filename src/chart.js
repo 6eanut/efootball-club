@@ -28,8 +28,8 @@ function svg(tag, attrs = {}, children = []) {
 const BOX = { width: 560, height: 210, padTop: 18, padBottom: 30, padLeft: 34, padRight: 22 };
 
 // 环形图配色：按顺序取，超出后循环。最后一个「其他」用灰。
-const DONUT_COLORS = ['#2557d6', '#0ea5a4', '#e08a1e', '#c0392b', '#7c3aed', '#1f8a5b', '#0891b2', '#e11d48'];
-const DONUT_OTHER_COLOR = '#9aa4b8';
+const DONUT_COLORS = ['#F2CE76', '#85C67D', '#D85B58', '#6FA8C7', '#E8E6D9', '#C98A5B', '#32734D', '#C9D2D8'];
+const DONUT_OTHER_COLOR = '#91A3AF';
 
 // 占比环形图：左侧圆环 + 右侧图例（label · 数值 · 百分比）。
 export function renderDonutChart(slices = [], options = {}) {

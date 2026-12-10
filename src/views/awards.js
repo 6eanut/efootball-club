@@ -1,8 +1,10 @@
 import { el, emptyState, teamBadge } from '../ui.js';
 import { animateNumber } from '../animate.js';
 import { renderRankChart } from '../chart.js';
+import { pixelIcon } from '../pixel.js';
 
 const PODIUM_MEDALS = ['🥇', '🥈', '🥉'];
+const PODIUM_ICONS = ['trophy', 'medal', 'medal'];
 const PODIUM_CLASS = ['gold', 'silver', 'bronze'];
 // 领奖台站位：亚军居左、冠军居中（最高一台）、季军居右。
 const PODIUM_ORDER = [1, 0, 2];
@@ -11,9 +13,21 @@ function renderPrizeValue(value) {
   return `${value} 元`;
 }
 
-function awardPanelTitle(icon, title) {
+// Emoji 只作为无障碍语义保留在 sr-only 里，画面上看到的是像素图标。
+function srOnly(emoji) {
+  return el('span', { className: 'sr-only', text: emoji });
+}
+
+// 空状态也要换成像素图标：emptyState 只接受文字图标，所以图标单独补进去。
+function emptyAwardState(iconName, title, hint) {
+  const node = emptyState('', title, hint);
+  node.querySelector('.empty-state-icon')?.append(pixelIcon(iconName, { size: 34 }));
+  return node;
+}
+
+function awardPanelTitle(iconName, title) {
   return el('h2', { className: 'award-panel-title' }, [
-    el('span', { className: 'award-panel-icon', text: icon }),
+    el('span', { className: 'award-panel-icon' }, [pixelIcon(iconName, { size: 18 })]),
     el('span', { text: title }),
   ]);
 }
@@ -41,8 +55,11 @@ function teamTopScorer(players, team) {
 function renderPodiumCard(item, slot) {
   return el('div', { className: `award-card podium-card ${PODIUM_CLASS[slot] ?? ''}` }, [
     el('div', { className: 'award-card-head' }, [
-      el('span', { className: 'award-podium-medal', text: PODIUM_MEDALS[slot] ?? '' }),
-      el('span', { className: 'badge', text: `第 ${item.rank} 名` }),
+      el('span', { className: 'award-podium-medal', 'aria-hidden': 'true' }, [
+        pixelIcon(PODIUM_ICONS[slot] ?? 'medal', { size: slot === 0 ? 38 : 32 }),
+      ]),
+      srOnly(PODIUM_MEDALS[slot] ?? ''),
+      el('span', { className: 'badge award-rank-badge', text: `第 ${item.rank} 名` }),
     ]),
     teamBadge(item.team),
     el('h3', { text: item.team }),
@@ -61,7 +78,7 @@ function renderPodiumCard(item, slot) {
 function renderPodium(podium) {
   if (!podium.length) {
     return el('div', { className: 'award-grid' }, [
-      emptyState('🏆', '暂无前三名数据', '赛季结束后这里会展示前三名与奖金'),
+      emptyAwardState('trophy', '暂无前三名数据', '赛季结束后这里会展示前三名与奖金'),
     ]);
   }
   return el('div', { className: 'podium' }, PODIUM_ORDER.map((slot) => (
@@ -78,7 +95,10 @@ function renderChampionBanner(champion, championRow, players) {
   }
   const topScorer = teamTopScorer(players, champion.team);
   return el('section', { className: 'awards-hero' }, [
-    el('span', { className: 'awards-hero-trophy', text: '🏆' }),
+    el('span', { className: 'awards-hero-trophy' }, [
+      pixelIcon('trophy', { size: 72 }),
+      srOnly('🏆'),
+    ]),
     el('div', { className: 'awards-hero-main' }, [
       el('span', { className: 'awards-hero-kicker', text: '赛季冠军' }),
       el('span', { className: 'awards-hero-team' }, [
@@ -88,12 +108,18 @@ function renderChampionBanner(champion, championRow, players) {
       championRow ? el('span', { className: 'awards-hero-line', text: seasonLine(championRow) }) : null,
       topScorer
         ? el('span', { className: 'awards-hero-scorer' }, [
+            el('span', { className: 'awards-hero-scorer-icon', 'aria-hidden': 'true' }, [
+              pixelIcon('boot', { size: 14 }),
+            ]),
             el('span', { className: 'awards-hero-scorer-label', text: '队内最佳射手' }),
             el('span', { className: 'awards-hero-scorer-name', text: `${topScorer.name} · ${topScorer.goals} 球` }),
           ])
         : null,
     ]),
-    el('span', { className: 'awards-hero-medal', text: PODIUM_MEDALS[0] }),
+    el('span', { className: 'awards-hero-medal', 'aria-hidden': 'true' }, [
+      pixelIcon('medal', { size: 46 }),
+      srOnly('🥇'),
+    ]),
   ]);
 }
 
@@ -104,6 +130,7 @@ function renderChampionJourney(champion, championProgression, totalTeams) {
   }
   return el('details', { className: 'award-expand champion-journey' }, [
     el('summary', {}, [
+      el('span', { className: 'award-expand-icon', 'aria-hidden': 'true' }, [pixelIcon('chart', { size: 14 })]),
       el('span', { className: 'award-expand-title', text: '冠军的赛季排名走向' }),
       el('span', { className: 'tie-caret', text: '▾' }),
     ]),
@@ -129,7 +156,10 @@ function renderRunnerCard(row, slot, championPoints, secondPoints, players) {
   }
   return el('details', { className: `award-expand runner-card ${PODIUM_CLASS[slot] ?? ''}` }, [
     el('summary', {}, [
-      el('span', { className: 'runner-medal', text: PODIUM_MEDALS[slot] }),
+      el('span', { className: 'runner-medal', 'aria-hidden': 'true' }, [
+        pixelIcon('medal', { size: 20 }),
+      ]),
+      srOnly(PODIUM_MEDALS[slot] ?? ''),
       el('span', { className: 'runner-team-name', text: row.team }),
       el('span', { className: 'runner-rank-tag', text: slot === 1 ? '亚军' : '季军' }),
       el('span', { className: 'runner-points', text: `${row.points ?? 0} 分` }),
@@ -155,15 +185,21 @@ function renderWinners(icon, title, award, emptyText, label) {
     awardPanelTitle(icon, title),
     award.winners.length
       ? el('div', { className: 'award-winners' }, [
-          el('div', { className: 'award-prize-chip', text: prizeLabel }),
-          ...award.winners.map((winner) =>
+          el('div', { className: 'award-prize-chip' }, [
+            el('span', { className: 'award-prize-icon', 'aria-hidden': 'true' }, [pixelIcon('coin', { size: 13 })]),
+            el('span', { text: prizeLabel }),
+          ]),
+          ...award.winners.map((winner, index) =>
             el('div', { className: 'row-card award-winner' }, [
-              el('div', { className: 'award-winner-name', text: winner.name }),
-              el('div', { className: 'muted', text: `${winner.team} · ${winner.goals} 球 / ${winner.assists} 助` }),
+              el('span', { className: 'award-winner-index px-en', text: String(index + 1) }),
+              el('div', { className: 'award-winner-main' }, [
+                el('div', { className: 'award-winner-name', text: winner.name }),
+                el('div', { className: 'muted', text: `${winner.team} · ${winner.goals} 球 / ${winner.assists} 助` }),
+              ]),
             ])
           ),
         ])
-      : el('p', { className: 'muted', text: emptyText }),
+      : el('p', { className: 'muted award-empty-note', text: emptyText }),
   ]);
 }
 
@@ -184,14 +220,22 @@ function renderGoldenBall(award, players) {
     detailParts.push(award.team);
   }
 
-  return el('div', { className: 'panel award-panel' }, [
-    awardPanelTitle('⭐', '金球奖'),
+  return el('div', { className: 'panel award-panel award-golden' }, [
+    awardPanelTitle('star', '金球奖'),
     el('div', { className: 'award-winners' }, [
-      el('div', { className: 'award-prize-chip', text: `奖金 ${renderPrizeValue(award.prize)}` }),
+      el('div', { className: 'award-prize-chip' }, [
+        el('span', { className: 'award-prize-icon', 'aria-hidden': 'true' }, [pixelIcon('coin', { size: 13 })]),
+        el('span', { text: `奖金 ${renderPrizeValue(award.prize)}` }),
+      ]),
       award.name
         ? el('div', { className: 'row-card award-winner' }, [
-            el('div', { className: 'award-winner-name', text: award.name }),
-            el('div', { className: 'muted', text: detailParts.join(' · ') }),
+            el('span', { className: 'award-winner-index award-winner-index-star', 'aria-hidden': 'true' }, [
+              pixelIcon('star', { size: 16 }),
+            ]),
+            el('div', { className: 'award-winner-main' }, [
+              el('div', { className: 'award-winner-name', text: award.name }),
+              el('div', { className: 'muted', text: detailParts.join(' · ') }),
+            ]),
           ])
         : el('p', { className: 'muted', text: '本赛季没有全场最佳记录，暂无金球奖人选' }),
     ]),
@@ -200,9 +244,9 @@ function renderGoldenBall(award, players) {
 
 export function renderAwardsView({ seasonFinished, summary, players = [], rankedTeams = [], championProgression = [], totalTeams = 0 }) {
   if (!seasonFinished) {
-    return el('div', { className: 'panel' }, [
+    return el('div', { className: 'panel awards-locked' }, [
       el('h2', { text: '赛季颁奖' }),
-      emptyState('🏆', '赛季还未结束', '完成所有比赛后，这里会展示奖金与获奖名单'),
+      emptyAwardState('trophy', '赛季还未结束', '完成所有比赛后，这里会展示奖金与获奖名单'),
     ]);
   }
 
@@ -221,12 +265,12 @@ export function renderAwardsView({ seasonFinished, summary, players = [], ranked
     renderChampionBanner(champion, championRow, players),
     renderChampionJourney(champion, championProgression, totalTeams),
     el('div', { className: 'panel award-panel award-podium-panel' }, [
-      awardPanelTitle('🏆', '前三名奖金'),
+      awardPanelTitle('trophy', '前三名奖金'),
       renderPodium(summary.podium),
     ]),
     runnerRows.length
       ? el('div', { className: 'panel award-panel' }, [
-          awardPanelTitle('📖', '亚军与季军'),
+          awardPanelTitle('medal', '亚军与季军'),
           el('div', { className: 'runner-grid' }, [
             renderRunnerCard(runnerRows[0], 1, championPoints, secondPoints, players),
             renderRunnerCard(runnerRows[1], 2, championPoints, secondPoints, players),
@@ -234,8 +278,8 @@ export function renderAwardsView({ seasonFinished, summary, players = [], ranked
         ])
       : null,
     el('div', { className: 'award-columns' }, [
-      renderWinners('👟', '射手王', summary.topScorer, '暂无射手王数据', '并列射手王奖金'),
-      renderWinners('🎯', '助攻王', summary.topAssist, '暂无助攻王数据', '并列助攻王奖金'),
+      renderWinners('boot', '射手王', summary.topScorer, '暂无射手王数据', '并列射手王奖金'),
+      renderWinners('net', '助攻王', summary.topAssist, '暂无助攻王数据', '并列助攻王奖金'),
       renderGoldenBall(summary.fmvp, players),
     ]),
   ]);

@@ -1,13 +1,15 @@
 import { el, teamBadge, teamCell } from '../ui.js';
+import { emojiIcon, pixelIcon } from '../pixel.js';
 
-// 四宫格总览：每格给摘要，点击整格展开对应的详细视图。
-// 结构说明：格子是 <button>，内部只用 span/img 行内元素，避免非法嵌套。
+// 教练工作台：五个格子 = 新闻、下一场、赛程、球队榜、球员榜。
+// 格子仍是 <button>，内部只用 span/img 行内元素，避免非法嵌套。
+// 视觉上，新闻是横贯全屏的「联赛快报」，下一场是主舞台的对战卡。
 
 const MORE_LABEL = '查看全部 →';
 
 function tileHead(icon, title) {
   return el('span', { className: 'tile-head' }, [
-    el('span', { className: 'tile-icon', text: icon }),
+    el('span', { className: 'tile-icon', 'aria-hidden': 'true' }, [pixelIcon(icon)]),
     el('span', { className: 'tile-title', text: title }),
     el('span', { className: 'tile-more', text: MORE_LABEL }),
   ]);
@@ -39,15 +41,18 @@ function nextBody(match) {
     return [el('span', { className: 'muted', text: '所有比赛都已完成' })];
   }
   return [
-    el('span', { className: 'mini-versus' }, [
+    el('span', { className: 'next-kickoff px-label', text: `MATCHDAY · 第 ${match.round} 轮` }),
+    el('span', { className: 'mini-versus next-versus' }, [
       tileTeam(match.homeTeam),
       el('span', { className: 'mini-vs', text: 'VS' }),
       tileTeam(match.awayTeam),
     ]),
-    el('span', {
-      className: 'mini-meta',
-      text: `第 ${match.round} 轮 · 第 ${match.matchNumber} 场 · 未进行`,
-    }),
+    el('span', { className: 'next-venue-line' }, [
+      el('span', { className: 'next-venue', text: '主场' }),
+      el('span', { className: 'mini-meta', text: `第 ${match.matchNumber} 场 · 未进行` }),
+      el('span', { className: 'next-venue is-away', text: '客场' }),
+    ]),
+    el('span', { className: 'next-cta', text: '进入比赛日 →' }),
   ];
 }
 
@@ -85,7 +90,7 @@ function standingsBody(rankedTeams) {
     return [el('span', { className: 'muted', text: '还没有球队数据' })];
   }
   return top.map((team, index) => el('span', { className: 'mini-row' }, [
-    el('span', { className: 'mini-idx', text: String(index + 1) }),
+    el('span', { className: index === 0 ? 'mini-idx is-leader' : 'mini-idx', text: String(index + 1) }),
     el('span', { className: 'mini-main' }, [teamCell(team.team)]),
     el('span', { className: 'mini-val' }, [
       String(team.points),
@@ -100,7 +105,7 @@ function leadersBody(leaders) {
     return [el('span', { className: 'muted', text: '暂无进球记录' })];
   }
   return top.map((player, index) => el('span', { className: 'mini-row' }, [
-    el('span', { className: 'mini-idx', text: String(index + 1) }),
+    el('span', { className: index === 0 ? 'mini-idx is-leader' : 'mini-idx', text: String(index + 1) }),
     el('span', { className: 'mini-main' }, [
       el('span', { className: 'mini-player', text: player.name }),
       el('span', { className: 'mini-team', text: `· ${player.team}` }),
@@ -122,7 +127,7 @@ function newsBody(news) {
   return top.map((entry, index) => {
     const crests = (entry.teams ?? []).filter(Boolean);
     return el('span', { className: index === 0 ? `mini-news lead tier-${entry.tier}` : `mini-news tier-${entry.tier}` }, [
-      el('span', { className: 'mini-news-icon', text: entry.icon }),
+      el('span', { className: 'mini-news-icon', 'aria-hidden': 'true' }, [emojiIcon(entry.icon ?? 'newspaper')]),
       crests.length > 0
         ? el('span', { className: 'mini-news-crests' }, crests.map((team) => teamBadge(team)))
         : null,
@@ -131,17 +136,26 @@ function newsBody(news) {
   });
 }
 
+// 快报的报头：让它更像游戏里的联赛电讯，而不是一格普通数据卡。
+function wireMasthead() {
+  return el('span', { className: 'wire-masthead' }, [
+    el('span', { className: 'wire-name px-label', text: 'PIXEL SPORTS WIRE' }),
+    el('span', { className: 'wire-rule' }),
+    el('span', { className: 'wire-edition', text: '联赛快报 · 实时更新' }),
+  ]);
+}
+
 export function renderDashboard({ nextMatch, matches, rankedTeams, leaders, news = [], seasonFinished, onOpen }) {
   const leadTile = seasonFinished
-    ? tile('awards', '🏅', '赛季颁奖', awardBody(rankedTeams), onOpen)
-    : tile('next', '⚽', '下一场', nextBody(nextMatch), onOpen);
+    ? tile('awards', 'trophy', '赛季颁奖', awardBody(rankedTeams), onOpen)
+    : tile('next', 'ball', '下一场', nextBody(nextMatch), onOpen);
 
   // 新闻是重头戏，摆第一行、横跨整行。
   return el('div', { className: 'dashboard' }, [
-    tile('news', '📰', '新闻', newsBody(news), onOpen, 'tile-wide tile-lead'),
+    tile('news', 'newspaper', '新闻', [wireMasthead(), ...newsBody(news)], onOpen, 'tile-wide tile-lead'),
     leadTile,
-    tile('schedule', '🗓️', '赛程', scheduleBody(matches), onOpen),
-    tile('standings', '🏆', '球队榜', standingsBody(rankedTeams), onOpen),
-    tile('leaders', '👟', '球员榜', leadersBody(leaders), onOpen),
+    tile('schedule', 'calendar', '赛程', scheduleBody(matches), onOpen),
+    tile('standings', 'chart', '球队榜', standingsBody(rankedTeams), onOpen),
+    tile('leaders', 'boot', '球员榜', leadersBody(leaders), onOpen),
   ]);
 }

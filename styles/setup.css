@@ -1,0 +1,592 @@
+/* =========================================================================
+   Setup — new game / character-select lobby
+   ========================================================================= */
+
+body .setup-shell {
+  display: grid;
+  gap: 14px;
+}
+
+/* --- 开场主视觉 --- */
+body .setup-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 26px;
+  border: 3px solid var(--px-line-dark);
+  background:
+    radial-gradient(700px 260px at 50% 120%, rgba(50, 115, 77, 0.42), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #1a2d38, #101a22);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft), 7px 7px 0 rgba(0, 0, 0, 0.55);
+  clip-path: var(--px-cut);
+  overflow: hidden;
+}
+
+/* 球场线背景 */
+body .setup-hero::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 2px solid rgba(232, 230, 217, 0.1);
+  pointer-events: none;
+}
+
+body .setup-hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(232, 230, 217, 0.08);
+  pointer-events: none;
+}
+
+body .setup-hero-emblem {
+  position: relative;
+  z-index: 1;
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, var(--px-pitch) 0 8px, var(--px-pitch-dark) 8px 16px);
+  border: 3px solid var(--px-line-dark);
+  box-shadow: inset 0 0 0 3px rgba(232, 230, 217, 0.2), 4px 4px 0 rgba(0, 0, 0, 0.5);
+  color: var(--px-cream);
+  clip-path: var(--px-cut-sm);
+}
+
+body .setup-hero-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+body .setup-kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 8px;
+  border: 2px solid var(--px-gold-dark);
+  background: rgba(242, 206, 118, 0.08);
+  color: var(--px-gold);
+  font-size: 8px;
+}
+
+body .setup-hero h1 {
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 36px;
+  line-height: 1.3;
+  color: var(--px-cream);
+  text-shadow: 3px 3px 0 #05090d;
+  letter-spacing: 0.04em;
+}
+
+body .setup-hero-sub {
+  margin: 8px 0 0;
+  color: var(--px-muted);
+  font-size: 13px;
+  max-width: 56ch;
+}
+
+body .setup-hero-meta {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+body .setup-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--px-line-dark);
+  background: #0e1a22;
+  color: var(--px-muted);
+  font-size: 11px;
+  padding: 4px 8px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+body .setup-tag .px-icon {
+  color: var(--px-gold);
+}
+
+/* --- 足球世界入口 --- */
+body .world-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-left: 8px solid var(--px-gold);
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.05) 0 4px, transparent 4px 8px),
+    var(--px-panel);
+}
+
+body .world-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+body .world-hero-logo {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #0c161d;
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+}
+
+body .world-hero h2 {
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 20px;
+  color: var(--px-gold);
+}
+
+body .world-hero-sub {
+  margin: 2px 0 0;
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+body .world-hero-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-panel-3);
+  color: var(--px-cream);
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  padding: 8px 14px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  clip-path: var(--px-cut-sm);
+  white-space: nowrap;
+}
+
+body .world-hero-enter:hover {
+  color: var(--px-gold);
+  background: #2b4250;
+}
+
+body .world-hero-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  background: var(--px-gold);
+  color: var(--px-ink);
+  font-family: var(--px-font-en);
+  font-size: 9px;
+}
+
+/* --- 配置区 --- */
+body .setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+body .setup-grid > .panel:first-child {
+  padding: 18px;
+}
+
+body .setup-grid h2 {
+  font-size: 22px;
+}
+
+/* 教练位：两张并排的 P1 / P2 档案卡 */
+body .field-grid .coach-slot {
+  border: 2px solid var(--px-line-dark);
+  background: #101d25;
+  padding: 10px;
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+  position: relative;
+}
+
+body .coach-slot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+body .coach-portrait {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, #21343f 0 4px, #1a2a33 4px 8px);
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-cream);
+  flex: 0 0 auto;
+}
+
+body .coach-slot-head::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--px-line-soft) 0 4px, transparent 4px 8px);
+}
+
+body .coach-slot-tag {
+  margin-left: auto;
+  color: var(--px-gold);
+  font-size: 8px;
+}
+
+body .coach-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+body .coach-picks-label {
+  font-size: 11px;
+}
+
+body .coach-pick {
+  cursor: pointer;
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  padding: 3px 8px;
+  color: var(--px-muted);
+}
+
+body .coach-pick:hover {
+  color: var(--px-cream);
+  border-color: var(--px-gold-deep);
+}
+
+body .coach-pick.active {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+/* 规则输入 */
+body .setup-grid .field-grid:nth-of-type(2) {
+  border: 2px solid var(--px-line-dark);
+  background: #0e1a22;
+  padding: 10px 12px;
+  margin: 12px 0;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* 阵容两列 */
+body .setup-grid > .panel > .grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+body .roster-panel {
+  background: #101d25;
+  border-color: var(--px-line-soft);
+  padding: 0;
+  overflow: hidden;
+}
+
+body .roster-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #16262f;
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+body .roster-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--px-cream);
+}
+
+body .roster-badge {
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  padding: 3px 5px;
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-pitch);
+  color: var(--px-cream);
+}
+
+body .roster-badge.is-away {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+body .roster-icon {
+  color: var(--px-cream);
+  display: inline-flex;
+}
+
+body .roster-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--px-muted);
+}
+
+body .roster-panel .team-list {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+
+body .roster-field {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  padding: 5px 7px;
+  border-left: 4px solid var(--px-line-soft);
+  background: rgba(0, 0, 0, 0.16);
+}
+
+body .roster-field:hover {
+  border-left-color: var(--px-gold-deep);
+}
+
+body .roster-field label {
+  font-size: 10px;
+  color: var(--px-muted);
+  letter-spacing: 0.04em;
+}
+
+body .roster-field input {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+/* 奖金 */
+body .prize-panel {
+  border-color: var(--px-line-soft);
+  background: #101d25;
+}
+
+body .award-input-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body .prize-panel .field input {
+  font-family: var(--px-font-en);
+  font-size: 10px;
+}
+
+/* 主操作 */
+body .setup-grid .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px solid var(--px-line-dark);
+}
+
+body .start-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 24px 12px;
+  background: var(--px-gold);
+  min-width: 210px;
+}
+
+body .start-button-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--px-font-cn);
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--px-ink);
+}
+
+body .start-button-main .px-icon {
+  color: var(--px-ink);
+}
+
+body .start-button-sub {
+  color: var(--px-gold-dark);
+  font-size: 8px;
+  margin-left: 26px;
+}
+
+/* 说明卡 */
+body .setup-help {
+  position: sticky;
+  top: 14px;
+}
+
+body .setup-help h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+body .setup-tips {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+body .setup-tip {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: start;
+  gap: 10px;
+  border: 2px solid var(--px-line-dark);
+  background: #0f1b23;
+  padding: 9px 10px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+body .setup-tip strong {
+  color: var(--px-gold);
+  font-weight: 400;
+}
+
+body .tip-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: #0a1218;
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+}
+
+body .setup-help-foot {
+  border-top: 2px solid var(--px-line-soft);
+  padding-top: 10px;
+  color: var(--px-muted);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+/* 错误提示 */
+body .error {
+  border: 2px solid var(--px-red-deep);
+  background: rgba(216, 91, 88, 0.1);
+  color: var(--px-red);
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+body .error:empty {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  body .setup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body .setup-help {
+    position: static;
+  }
+
+  body .setup-hero {
+    grid-template-columns: auto 1fr;
+  }
+
+  body .setup-hero-meta {
+    grid-column: 1 / -1;
+    justify-items: start;
+    grid-auto-flow: column;
+  }
+}
+
+@media (max-width: 720px) {
+  body .setup-hero {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+
+  body .setup-hero-emblem {
+    width: 58px;
+    height: 58px;
+  }
+
+  body .setup-hero-emblem .px-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  body .setup-hero h1 {
+    font-size: 26px;
+  }
+
+  body .setup-grid > .panel > .grid-two,
+  body .award-input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body .world-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  body .start-button {
+    width: 100%;
+  }
+}
+
+body .setup-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 7px 10px;
+  border: 2px solid var(--px-line-dark);
+  background: #0b141a;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .setup-summary-kicker {
+  font-size: 8px;
+  color: var(--px-muted);
+}
+
+body .setup-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+body .setup-summary-item .px-icon {
+  color: var(--px-gold);
+}
+
+body .setup-summary-item strong {
+  font-family: var(--px-font-en);
+  font-size: 11px;
+  color: var(--px-cream);
+  font-weight: 400;
+}

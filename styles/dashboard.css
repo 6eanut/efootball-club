@@ -1,0 +1,613 @@
+/* =========================================================================
+   Dashboard — manager console
+   ========================================================================= */
+
+body .dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+body .tile {
+  text-align: left;
+  font: inherit;
+  color: var(--px-cream);
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+body .tile:hover {
+  border-color: var(--px-gold-deep);
+  filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.55));
+}
+
+body .tile:active {
+  transform: translate(3px, 3px);
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.5));
+}
+
+body .tile-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 46px 9px 12px;
+  border-bottom: 2px solid var(--px-line-dark);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px),
+    #16242e;
+}
+
+body .tile-icon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: #0b141a;
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+  flex: 0 0 auto;
+}
+
+body .tile-title {
+  font-family: var(--px-font-cn);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--px-cream);
+  flex: 1;
+  min-width: 0;
+}
+
+body .tile-more {
+  font-family: var(--px-font-cn);
+  font-size: 11px;
+  color: var(--px-muted);
+  white-space: nowrap;
+}
+
+body .tile:hover .tile-more {
+  color: var(--px-gold);
+}
+
+body .tile-body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 11px 12px 13px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 4px),
+    transparent;
+  min-height: 0;
+}
+
+body .tile-news {
+  grid-column: 1 / -1;
+}
+
+body .tile-next,
+body .tile-awards {
+  grid-column: span 7;
+  grid-row: span 2;
+  min-height: 300px;
+}
+
+body .tile-schedule {
+  grid-column: span 5;
+}
+
+body .tile-standings {
+  grid-column: span 5;
+}
+
+body .tile-leaders {
+  grid-column: span 7;
+}
+
+/* 每只格子上方一道主题色，像游戏里的功能磁贴 */
+body .tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--px-tile-accent, var(--px-pitch));
+  z-index: 2;
+  pointer-events: none;
+}
+
+body .tile-news { --px-tile-accent: var(--px-gold); }
+body .tile-next,
+body .tile-awards { --px-tile-accent: var(--px-pitch-light); }
+body .tile-schedule { --px-tile-accent: var(--px-blue); }
+body .tile-standings { --px-tile-accent: var(--px-gold-deep); }
+body .tile-leaders { --px-tile-accent: var(--px-green); }
+
+/* 新闻磁贴里 ::before 顶条被主题条覆盖，保留 */
+body .tile .panel::after { display: none; }
+
+/* --- 新闻快报 --- */
+body .tile-news {
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.06) 0 2px, transparent 2px 6px),
+    #1a2a33;
+}
+
+body .tile-news .tile-head {
+  background: transparent;
+  border-bottom-color: var(--px-gold-dark);
+}
+
+body .wire-masthead {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--px-line-soft);
+  margin-bottom: 6px;
+}
+
+body .wire-name {
+  color: var(--px-gold);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+body .wire-rule {
+  flex: 1;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--px-gold-deep) 0 4px, transparent 4px 8px);
+}
+
+body .wire-edition {
+  font-size: 11px;
+  color: var(--px-muted);
+  white-space: nowrap;
+}
+
+body .tile-news .tile-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+body .mini-news {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--px-line-dark);
+  background: #101c24;
+  border-left: 5px solid var(--tier-color, var(--px-line));
+  min-height: 64px;
+}
+
+body .mini-news.lead {
+  flex: 1.6 1 320px;
+  border-left-width: 7px;
+  background:
+    linear-gradient(180deg, rgba(242, 206, 118, 0.07), transparent 65%),
+    #12202a;
+}
+
+body .mini-news-icon {
+  color: var(--tier-color, var(--px-gold));
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+body .mini-news-crests {
+  display: inline-flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+body .mini-news-crests .team-crest {
+  --s: 20px;
+}
+
+body .mini-news-title {
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--px-cream);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+body .mini-news.lead .mini-news-title {
+  font-size: 15px;
+  -webkit-line-clamp: 2;
+}
+
+/* 稀有度颜色沿用新闻页那套 tier 色，只染左侧条与图标 */
+body .tier-common { --tier-color: #7d93a0; }
+body .tier-uncommon { --tier-color: var(--px-green); }
+body .tier-rare { --tier-color: var(--px-blue); }
+body .tier-epic { --tier-color: #b18ad0; }
+body .tier-legend { --tier-color: var(--px-gold); }
+
+/* --- 下一场：主舞台 --- */
+body .tile-next .tile-body,
+body .tile-awards .tile-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background:
+    radial-gradient(520px 220px at 50% 32%, rgba(50, 115, 77, 0.24), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 4px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 球场线：中圈与中线，作为对战卡的背景 */
+body .tile-next .tile-body::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 190px;
+  height: 190px;
+  transform: translateX(-50%);
+  border: 2px solid rgba(232, 230, 217, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+body .tile-next .tile-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(232, 230, 217, 0.1);
+  pointer-events: none;
+}
+
+body .next-kickoff {
+  position: relative;
+  z-index: 1;
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-gold);
+  color: var(--px-ink);
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+body .next-versus {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+body .mini-versus {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+body .tile-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  text-align: center;
+}
+
+body .tile-team .team-crest {
+  --s: 62px;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+body .tile-team-name {
+  font-family: var(--px-font-cn);
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--px-cream);
+  text-shadow: 2px 2px 0 #05090d;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+body .mini-vs {
+  font-family: var(--px-font-en);
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--px-gold);
+  padding: 4px 8px;
+  background: #0b141a;
+  border: 3px solid var(--px-line-dark);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft), 3px 3px 0 rgba(0, 0, 0, 0.5);
+  animation: px-bob 2.4s steps(2) infinite;
+}
+
+body .next-venue-line {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+body .next-venue {
+  border: 1px solid var(--px-line-dark);
+  background: #0e1a22;
+  color: var(--px-green);
+  padding: 1px 6px;
+}
+
+body .next-venue.is-away {
+  color: var(--px-blue);
+}
+
+body .next-cta {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-panel-3);
+  color: var(--px-gold);
+  padding: 8px 18px;
+  font-family: var(--px-font-cn);
+  font-size: 14px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  clip-path: var(--px-cut-sm);
+}
+
+body .tile-next:hover .next-cta {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+body .mini-meta {
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+/* 颁奖磁贴 */
+body .award-champ {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--px-font-cn);
+  font-size: 20px;
+  color: var(--px-gold);
+}
+
+body .award-champ .team-crest {
+  --s: 48px;
+}
+
+body .award-champ-tag {
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-gold);
+  color: var(--px-ink);
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* --- 赛程磁贴 --- */
+body .mini-fix {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 2px solid var(--px-line-dark);
+  background: #101c24;
+}
+
+body .mini-fix-round {
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  color: var(--px-ink);
+  background: var(--px-blue);
+  padding: 3px 5px;
+  min-width: 32px;
+  text-align: center;
+  border: 2px solid var(--px-line-dark);
+}
+
+body .mini-fix-side {
+  min-width: 0;
+}
+
+body .mini-fix-side .team-name {
+  font-size: 12px;
+  gap: 6px;
+}
+
+body .mini-fix-side .team-crest {
+  --s: 18px;
+}
+
+body .mini-fix-vs {
+  font-family: var(--px-font-en);
+  font-size: 8px;
+  color: var(--px-muted);
+}
+
+body .mini-fix-side.away {
+  text-align: right;
+  justify-self: end;
+}
+
+body .mini-fix-side.away .team-name {
+  flex-direction: row-reverse;
+}
+
+/* --- 排行榜磁贴 --- */
+body .mini-row {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px dashed var(--px-line-soft);
+}
+
+body .mini-row:last-child {
+  border-bottom: 0;
+}
+
+body .mini-idx {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--px-line-dark);
+  background: #0b141a;
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  color: var(--px-muted);
+}
+
+body .mini-idx.is-leader {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  box-shadow: inset 0 -2px 0 var(--px-gold-deep);
+}
+
+body .mini-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+body .mini-main .team-name {
+  font-size: 13px;
+  gap: 7px;
+}
+
+body .mini-main .team-crest {
+  --s: 20px;
+}
+
+body .mini-player {
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body .mini-team {
+  font-size: 11px;
+  color: var(--px-muted);
+  white-space: nowrap;
+}
+
+body .mini-val {
+  font-family: var(--px-font-en);
+  font-size: 11px;
+  color: var(--px-gold);
+  white-space: nowrap;
+}
+
+body .mini-unit {
+  font-family: var(--px-font-cn);
+  font-size: 10px;
+  color: var(--px-muted);
+}
+
+/* --- 看板响应式 --- */
+@media (max-width: 1100px) {
+  body .tile-next,
+  body .tile-awards {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 260px;
+  }
+
+  body .tile-schedule,
+  body .tile-standings,
+  body .tile-leaders {
+    grid-column: span 6;
+  }
+
+  body .tile-news .tile-body {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  body .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  body .tile-news .tile-body {
+    grid-template-columns: 1fr;
+  }
+
+  body .tile-team .team-crest {
+    --s: 44px;
+  }
+
+  body .tile-team-name {
+    font-size: 15px;
+  }
+
+  body .mini-vs {
+    font-size: 16px;
+  }
+
+  body .next-versus {
+    gap: 8px;
+  }
+
+  body .tile-next,
+  body .tile-awards,
+  body .tile-schedule,
+  body .tile-standings,
+  body .tile-leaders {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 0;
+  }
+
+  body .tile-next .tile-body {
+    padding: 16px 12px;
+  }
+}
+
+/* 覆盖旧版渐变奖牌块：改成硬色块，保留金银铜语义 */
+body .tile .tile-body .mini-row .mini-idx {
+  background: #0b141a;
+  color: var(--px-muted);
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+}
+
+body .tile .tile-body .mini-row .mini-idx.is-leader {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  box-shadow: inset 0 -2px 0 var(--px-gold-deep);
+}
+
+body .mini-vs {
+  border-radius: 0;
+}

@@ -1,0 +1,1549 @@
+/* =========================================================================
+   PIXEL UI — B 组（榜单线）页面皮肤
+   积分榜 / 球员榜 / 球队详情 / 球员详情
+   只覆盖展示层：不改旧 styles.css 的布局规则，新规则用 body 前缀提高优先级。
+   ========================================================================= */
+
+/* =========================================================================
+   1. 积分榜 —— 复古电子排行榜
+   ========================================================================= */
+
+body .standings-panel {
+  padding: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #1c2c38 0%, #101820 100%);
+  border-color: var(--px-line-dark);
+}
+
+/* 标题栏里的维度切换会占右侧，关掉右上角的窗口装饰点避免叠字 */
+body .standings-panel::after {
+  opacity: 0;
+}
+
+body .standings-head {
+  margin: 0;
+  padding: 12px 14px 10px;
+  border-bottom: 2px solid var(--px-line-dark);
+  background: #12202a;
+  background-image: repeating-linear-gradient(0deg, rgba(232, 230, 217, 0.03) 0 1px, transparent 1px 4px);
+}
+
+body .standings-head h2 {
+  font-size: 22px;
+}
+
+/* 表格上方的机台铭牌 */
+body .standings-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  background: #0b141a;
+  border-top: 2px solid var(--px-line-dark);
+  border-bottom: 1px solid var(--px-line-soft);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+body .standings-board-label {
+  font-size: 9px;
+  color: var(--px-gold);
+}
+
+body .standings-board-meta {
+  font-family: var(--px-font-en);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: var(--px-muted);
+  white-space: nowrap;
+}
+
+/* --- 表头与数据行 --- */
+body .standings-table {
+  min-width: 940px;
+}
+
+body .standings-table thead th {
+  background: #0b141a;
+  color: var(--px-gold);
+  border-top: 2px solid var(--px-line-dark);
+  border-bottom: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 2px 0 rgba(242, 206, 118, 0.12);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 8px 9px;
+}
+
+body .standings-table thead th + th {
+  border-left: 1px solid rgba(58, 76, 88, 0.35);
+}
+
+body .standings-table tbody td {
+  border-bottom: 1px solid var(--px-line-soft);
+  padding: 7px 9px;
+}
+
+/* 斑马纹只改底色，保留左侧的队伍色条 */
+body .standings-table tbody tr:nth-child(odd) {
+  background-color: rgba(0, 0, 0, 0.16);
+}
+
+body .standings-table tbody tr:nth-child(even) {
+  background-color: rgba(111, 168, 199, 0.05);
+}
+
+body .standings-table tbody tr:hover {
+  background-color: rgba(50, 115, 77, 0.18);
+}
+
+body .standings-table tbody tr:hover td {
+  border-bottom-color: var(--px-line);
+}
+
+/* 排名数字：硬边框色块，前三名金/银/铜 */
+body .standings-table .rank-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 5px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft), 2px 2px 0 rgba(0, 0, 0, 0.45);
+  color: var(--px-muted);
+  font-family: var(--px-font-en);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+body .standings-table .rank-num-medal {
+  font-size: 11px;
+}
+
+body .standings-table .rank-medal-gold {
+  background: var(--px-gold);
+  border-color: var(--px-gold-dark);
+  color: var(--px-ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 #ffe9ae;
+}
+
+body .standings-table .rank-medal-silver {
+  background: #c9d2d8;
+  border-color: #6c7a84;
+  color: var(--px-ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 #f2f6f8;
+}
+
+body .standings-table .rank-medal-bronze {
+  background: #c98a5b;
+  border-color: #7d4a2a;
+  color: #1a0e08;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 #eab48d;
+}
+
+/* 前三名整行：左侧奖牌色条 + 极淡底色 */
+body .standings-table tr.rank-top-1 {
+  background-color: rgba(242, 206, 118, 0.09);
+  box-shadow: inset 4px 0 0 var(--px-gold), inset 0 0 0 1px rgba(242, 206, 118, 0.2);
+}
+
+body .standings-table tr.rank-top-2 {
+  background-color: rgba(201, 210, 216, 0.07);
+  box-shadow: inset 4px 0 0 #c9d2d8, inset 0 0 0 1px rgba(201, 210, 216, 0.18);
+}
+
+body .standings-table tr.rank-top-3 {
+  background-color: rgba(201, 138, 91, 0.08);
+  box-shadow: inset 4px 0 0 #c98a5b, inset 0 0 0 1px rgba(201, 138, 91, 0.2);
+}
+
+/* 球队列：队徽清晰、点击不变形 */
+body .standings-table .team-col {
+  min-width: 208px;
+}
+
+body .standings-table .team-col .team-crest {
+  --s: 24px;
+}
+
+body .standings-table .team-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 3px;
+  margin: -1px -3px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+body .standings-table .team-link:hover {
+  color: var(--px-gold);
+  background: rgba(242, 206, 118, 0.1);
+  box-shadow: inset 0 -2px 0 var(--px-gold);
+}
+
+body .standings-table .team-link:focus-visible {
+  outline: 2px solid var(--px-gold);
+  outline-offset: 2px;
+}
+
+body .standings-table .owner-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  color: var(--px-blue);
+  font-size: 10px;
+  line-height: 1.4;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  vertical-align: middle;
+}
+
+/* 数字列：等宽像素数字 */
+body .standings-table .num-cell {
+  font-family: var(--px-font-en);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+
+body .standings-table .muted-cell,
+body .standings-table .fairplay-cell {
+  color: var(--px-muted);
+}
+
+body .standings-table .goals-for {
+  color: var(--px-green);
+}
+
+body .standings-table .goals-against {
+  color: var(--px-red);
+}
+
+body .standings-table .gd-positive {
+  color: var(--px-green);
+}
+
+body .standings-table .gd-negative {
+  color: var(--px-red);
+}
+
+body .standings-table .gd-zero {
+  color: var(--px-muted);
+}
+
+/* 积分：金色计分窗 */
+body .standings-table .points-cell {
+  border-left: 2px solid var(--px-line-dark);
+  border-right: 2px solid var(--px-line-dark);
+  background: rgba(242, 206, 118, 0.05);
+}
+
+body .standings-table .points-chip {
+  min-width: 38px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  color: var(--px-cream);
+  box-shadow: inset 0 0 0 1px var(--px-line-soft), 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .standings-table .points-chip-leader {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 #ffe9ae;
+  animation: px-glint 2.6s steps(2) infinite;
+}
+
+/* 近期状态：方硬色块 */
+body .standings-table .form-strip {
+  display: inline-flex;
+  gap: 3px;
+}
+
+body .standings-table .form-pill {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  font-size: 11px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* 可排序表头 */
+body .standings-table .sortable-th {
+  background: #16262f;
+}
+
+body .standings-table .sortable-th:hover {
+  background: #22343f;
+}
+
+body .standings-table .sortable-th.sortable-active {
+  background: #243a32;
+  box-shadow: inset 0 -3px 0 var(--px-gold);
+}
+
+body .standings-table .sort-button {
+  color: var(--px-gold);
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+body .standings-table .sort-caret {
+  color: var(--px-muted);
+}
+
+body .standings-table .sortable-active .sort-caret {
+  color: var(--px-gold);
+}
+
+/* 备注列：同分开关 / 附加赛徽章 */
+body .standings-table .badge-warn {
+  border: 2px solid var(--px-gold-dark);
+  border-radius: 0;
+  background: #2b2415;
+  color: var(--px-gold);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+body .standings-table .tie-toggle {
+  padding: 1px 7px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  color: var(--px-blue);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+  font-size: 11px;
+}
+
+body .standings-table .tie-toggle:hover {
+  border-color: var(--px-gold-dark);
+  color: var(--px-gold);
+}
+
+body .standings-table .tie-toggle.is-open {
+  background: var(--px-gold);
+  border-color: var(--px-gold-dark);
+  color: var(--px-ink);
+  box-shadow: inset 0 -2px 0 var(--px-gold-deep);
+}
+
+body .standings-table .tie-toggle .tie-caret {
+  color: inherit;
+}
+
+/* 同分两两比较：机台内嵌小屏 */
+body .standings-table .tie-detail-cell {
+  padding: 0;
+  background: #0b141a;
+  border-bottom: 2px solid var(--px-gold-dark);
+}
+
+body .standings-table .tie-mini {
+  padding: 10px 12px 12px;
+}
+
+body .standings-table .tie-mini-title {
+  font-family: var(--px-font-cn);
+  color: var(--px-gold);
+  font-size: 13px;
+  gap: 8px;
+}
+
+body .standings-table .tie-mini-hint {
+  color: var(--px-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+body .standings-table .tie-pair-table {
+  min-width: 600px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .standings-table .tie-pair-table th {
+  background: #12202a;
+  color: var(--px-gold);
+}
+
+body .standings-table .tie-pair-table td {
+  font-size: 12px;
+}
+
+body .standings-table .tie-vs {
+  color: var(--px-muted);
+}
+
+body .standings-table .tie-edge-cell {
+  color: var(--px-green);
+  font-weight: 700;
+}
+
+/* --- 主/客/近十场：像素分段控件 --- */
+body .standings-modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+body .standings-tab {
+  padding: 5px 10px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #1a2a34;
+  color: var(--px-muted);
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: none;
+  clip-path: none;
+  filter: none;
+}
+
+body .standings-tab:hover {
+  background: #263a45;
+  color: var(--px-cream);
+}
+
+body .standings-tab.is-active {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  box-shadow: inset 0 -3px 0 var(--px-gold-deep);
+}
+
+/* 空态 */
+body .standings-panel .empty-state {
+  margin: 14px;
+}
+
+body .empty-state-icon .px-icon {
+  display: block;
+  margin: 0 auto;
+}
+
+/* =========================================================================
+   2. 球员榜 —— 三张街机榜单
+   ========================================================================= */
+
+body .leaders-view {
+  gap: 12px;
+}
+
+body .leaders-toolbar {
+  align-items: center;
+}
+
+body .leaders-rename-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: var(--px-panel-3);
+  color: var(--px-cream);
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  box-shadow: inset 0 2px 0 rgba(232, 230, 217, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+body .leaders-rename-entry:hover,
+body .leaders-rename-entry:focus-visible {
+  background: #2b4250;
+  color: var(--px-gold);
+  border-color: var(--px-line-dark);
+  outline: none;
+  box-shadow: inset 0 2px 0 rgba(232, 230, 217, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .leaders-rename-entry .px-icon {
+  color: var(--px-gold);
+}
+
+body .leaders-grid {
+  align-items: start;
+}
+
+body .leaderboard-panel {
+  padding: 0 0 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 4px),
+    #12202a;
+  overflow: hidden;
+}
+
+body .leaderboard-panel::after {
+  opacity: 0;
+}
+
+body .leaderboard-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 13px 9px;
+  background: linear-gradient(180deg, #22343f 0%, #12202a 100%);
+  border-bottom: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+body .leaderboard-panel h2 .leaderboard-tag {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--px-line);
+  background: #0b141a;
+  color: var(--px-muted);
+  font-size: 8px;
+}
+
+body .leaderboard-icon {
+  color: var(--px-gold);
+  margin-right: 0;
+}
+
+body .leaderboard-panel .table-wrap {
+  border: 0;
+  border-bottom: 2px solid var(--px-line-dark);
+  background: #0e1a22;
+}
+
+body .leaderboard-table {
+  min-width: 560px;
+}
+
+body .leaderboard-table thead th {
+  background: #0b141a;
+  color: var(--px-gold);
+  border-bottom: 2px solid var(--px-line-dark);
+  padding: 7px 8px;
+}
+
+body .leaderboard-table tbody td {
+  border-bottom: 1px solid var(--px-line-soft);
+  padding: 6px 8px;
+}
+
+body .leaderboard-table tbody tr:nth-child(even) {
+  background-color: rgba(111, 168, 199, 0.05);
+}
+
+body .leaderboard-table tbody tr:hover {
+  background-color: rgba(50, 115, 77, 0.16);
+}
+
+/* 前三行：金银铜左侧色条 */
+body .leaderboard-table tbody tr.row-medal-gold {
+  background: rgba(242, 206, 118, 0.1);
+  box-shadow: inset 5px 0 0 var(--px-gold);
+}
+
+body .leaderboard-table tbody tr.row-medal-silver {
+  background: rgba(201, 210, 216, 0.08);
+  box-shadow: inset 5px 0 0 #c9d2d8;
+}
+
+body .leaderboard-table tbody tr.row-medal-bronze {
+  background: rgba(201, 138, 91, 0.09);
+  box-shadow: inset 5px 0 0 #c98a5b;
+}
+
+body .leaderboard-table .rank-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  color: var(--px-muted);
+  font-family: var(--px-font-en);
+  font-size: 10px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .leaderboard-table .rank-num-medal {
+  font-size: 10px;
+}
+
+body .leaderboard-table .rank-medal-gold {
+  background: var(--px-gold);
+  border-color: var(--px-gold-dark);
+  color: var(--px-ink);
+}
+
+body .leaderboard-table .rank-medal-silver {
+  background: #c9d2d8;
+  border-color: #6c7a84;
+  color: var(--px-ink);
+}
+
+body .leaderboard-table .rank-medal-bronze {
+  background: #c98a5b;
+  border-color: #7d4a2a;
+  color: #1a0e08;
+}
+
+body .leaderboard-table .num-cell {
+  font-family: var(--px-font-en);
+  font-size: 10px;
+  color: var(--px-cream);
+}
+
+body .leaderboard-table .leader-primary {
+  color: var(--px-gold);
+  font-size: 12px;
+}
+
+body .leaderboard-table .player-link {
+  display: inline-flex;
+  align-items: center;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--px-cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+body .leaderboard-table .player-link:hover {
+  color: var(--px-gold);
+  background: rgba(242, 206, 118, 0.1);
+  box-shadow: inset 0 -2px 0 var(--px-gold);
+  text-decoration: none;
+}
+
+body .leaderboard-table .player-link:focus-visible {
+  outline: 2px solid var(--px-gold);
+  outline-offset: 2px;
+}
+
+body .leaderboard-table .team-crest {
+  --s: 22px;
+}
+
+body .leaderboard-panel .empty-state {
+  margin: 0 12px;
+}
+
+/* =========================================================================
+   3. 球队详情 —— 俱乐部档案卡
+   ========================================================================= */
+
+body .team-detail {
+  gap: 14px;
+}
+
+body .team-profile-card {
+  padding: 16px 18px;
+  background:
+    linear-gradient(90deg, rgba(242, 206, 118, 0.06) 0 6px, transparent 6px),
+    linear-gradient(180deg, #22343f 0%, #1a2a34 100%);
+}
+
+body .team-profile-card::after {
+  opacity: 0;
+}
+
+body .team-profile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+body .team-detail-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+body .team-detail-head h2 .team-crest {
+  --s: 34px;
+}
+
+body .team-detail-head .muted {
+  margin: 8px 0 0;
+  color: var(--px-muted);
+}
+
+body .team-profile-stamp {
+  padding: 2px 8px;
+  border: 2px solid var(--px-gold-dark);
+  background: #0b141a;
+  color: var(--px-gold);
+  font-size: 8px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+/* 近期战绩面板 */
+body .form-panel {
+  padding: 14px 16px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 4px),
+    #12202a;
+}
+
+body .form-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--px-line-dark);
+  color: var(--px-cream);
+  font-size: 17px;
+}
+
+body .form-panel h3 .px-icon {
+  color: var(--px-gold);
+}
+
+body .form-panel .form-summary-pill {
+  padding: 3px 9px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .form-panel .form-summary-pill.win {
+  background: var(--px-green);
+  color: #0c1a0e;
+}
+
+body .form-panel .form-summary-pill.draw {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+body .form-panel .form-summary-pill.loss {
+  background: var(--px-red);
+  color: #1a0b0b;
+}
+
+body .form-panel .form-summary-points {
+  padding: 3px 9px;
+  border: 2px solid var(--px-gold-dark);
+  border-radius: 0;
+  background: #0b141a;
+  color: var(--px-gold);
+  font-size: 12px;
+}
+
+body .team-detail .form-row,
+body .team-detail .upcoming-row {
+  padding: 7px 10px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #16232d;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .team-detail .form-row.is-clickable,
+body .team-detail .outcome-cell.is-clickable {
+  cursor: pointer;
+}
+
+body .team-detail .form-row.is-clickable:hover {
+  background: rgba(50, 115, 77, 0.28);
+  border-color: var(--px-pitch-light);
+}
+
+body .team-detail .form-list,
+body .team-detail .upcoming-list {
+  gap: 5px;
+}
+
+body .team-detail .form-score {
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  color: var(--px-cream);
+  letter-spacing: 0;
+}
+
+body .team-detail .form-round,
+body .team-detail .upcoming-round {
+  min-width: 58px;
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+body .team-detail .upcoming-panel {
+  padding: 14px 16px;
+  opacity: 1;
+  background: #12202a;
+}
+
+body .team-detail .upcoming-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--px-line-dark);
+  color: var(--px-cream);
+  font-size: 17px;
+}
+
+/* 进阶数据磁贴：大号像素数字 */
+body .team-detail .stat-grid {
+  gap: 10px;
+}
+
+body .team-detail .stat-tile {
+  padding: 12px 6px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #12202a;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft), 3px 3px 0 rgba(0, 0, 0, 0.4);
+  clip-path: var(--px-cut-sm);
+}
+
+body .team-detail .stat-value {
+  color: var(--px-gold);
+  font-family: var(--px-font-en);
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  word-break: break-word;
+}
+
+body .team-detail .stat-label {
+  color: var(--px-muted);
+  font-size: 12px;
+}
+
+body .team-detail .stat-tile-goals {
+  border-top: 4px solid var(--px-green);
+}
+
+body .team-detail .stat-tile-red {
+  border-top: 4px solid var(--px-red);
+}
+
+body .team-detail .stat-tile-apps {
+  border-top: 4px solid var(--px-blue);
+}
+
+body .team-detail .stat-tile-assists {
+  border-top: 4px solid var(--px-gold);
+}
+
+body .team-detail .stat-tile-mvp {
+  border-top: 4px solid var(--px-pitch-light);
+}
+
+body .team-detail .stat-tile-rating {
+  border-top: 4px solid #c98a5b;
+}
+
+/* 赛季胜平负条：硬边分段 + 像素倒角 */
+body .team-detail .outcome-bar {
+  height: 30px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0b141a;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  gap: 2px;
+}
+
+body .team-detail .outcome-seg {
+  border-radius: 0;
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  color: var(--px-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+
+body .team-detail .outcome-key {
+  font-family: var(--px-font-cn);
+}
+
+body .team-detail .outcome-key::before {
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+}
+
+body .team-detail .outcome-key.win {
+  color: var(--px-green);
+}
+
+body .team-detail .outcome-key.draw {
+  color: var(--px-gold);
+}
+
+body .team-detail .outcome-key.loss {
+  color: var(--px-red);
+}
+
+body .team-detail .outcome-key.points {
+  color: var(--px-muted);
+}
+
+body .team-detail .outcome-cell {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .team-detail .outcome-cell.is-clickable:hover {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* 折叠区：终端窗口 */
+body .team-detail .season-panel {
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #12202a;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .team-detail .season-panel > summary {
+  padding: 10px 13px;
+  background: #1a2a34;
+  color: var(--px-cream);
+  font-family: var(--px-font-cn);
+  font-size: 14px;
+  border-bottom: 0;
+}
+
+body .team-detail .season-panel > summary::before {
+  color: var(--px-gold);
+  font-family: var(--px-font-en);
+  font-size: 10px;
+}
+
+body .team-detail .season-panel[open] > summary {
+  background: #22343f;
+  border-bottom: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+}
+
+body .team-detail .season-panel > summary .tx-icon,
+body .team-detail .season-panel > summary .px-icon {
+  color: var(--px-gold);
+}
+
+body .team-detail .round-count {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--px-line);
+  background: #0b141a;
+  color: var(--px-muted);
+  font-family: var(--px-font-en);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+body .team-detail .season-body,
+body .team-detail .share-body {
+  padding: 12px 14px 16px;
+}
+
+body .team-detail .season-body h4,
+body .team-detail .share-block h4 {
+  margin: 6px 0 4px;
+  padding-left: 8px;
+  border-left: 3px solid var(--px-gold);
+  color: var(--px-gold);
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+body .team-detail .discipline-list {
+  padding: 10px 14px 14px;
+}
+
+body .team-detail .discipline-row {
+  border: 2px solid var(--px-line-soft);
+  border-radius: 0;
+  background: #0e1a22;
+  padding: 7px 10px;
+}
+
+body .team-detail .card-chip {
+  padding: 1px 6px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  font-family: var(--px-font-cn);
+  font-size: 11px;
+}
+
+body .team-detail .card-chip-yellow {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+body .team-detail .card-chip-red {
+  background: var(--px-red);
+  color: #1a0b0b;
+}
+
+body .team-detail .discipline-badge {
+  border: 1px solid var(--px-line);
+  border-radius: 0;
+  background: #0b141a;
+  color: var(--px-muted);
+  font-size: 11px;
+}
+
+body .team-detail .discipline-badge.pending {
+  background: var(--px-red);
+  color: #1a0b0b;
+  border-color: var(--px-red-deep);
+}
+
+body .team-detail .discipline-badge.risk {
+  background: #2b2415;
+  color: var(--px-gold);
+  border-color: var(--px-gold-dark);
+}
+
+/* =========================================================================
+   4. 球员详情 —— 个人档案卡
+   ========================================================================= */
+
+body .player-detail {
+  gap: 14px;
+}
+
+body .player-file-card {
+  padding: 18px 20px;
+  background:
+    linear-gradient(90deg, rgba(242, 206, 118, 0.06) 0 6px, transparent 6px),
+    linear-gradient(180deg, #22343f 0%, #1a2a34 100%);
+}
+
+body .player-file-card::after {
+  opacity: 0;
+}
+
+body .player-hero-id h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.3;
+  color: var(--px-cream);
+}
+
+body .player-hero-jersey {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .player-hero-team {
+  display: inline-flex;
+  align-items: center;
+}
+
+body .player-hero-team .team-crest {
+  --s: 30px;
+}
+
+body .player-hero-stats {
+  gap: 0;
+  border: 2px solid var(--px-line-dark);
+  background: #0b141a;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+body .player-hero .hero-stat {
+  padding: 7px 14px;
+  border-left: 2px solid var(--px-line-dark);
+  gap: 3px;
+}
+
+body .player-hero .hero-stat:first-child {
+  border-left: 0;
+}
+
+body .player-hero .stat-value {
+  font-family: var(--px-font-en);
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--px-cream);
+}
+
+body .player-hero .hero-stat.is-goals .stat-value {
+  color: var(--px-green);
+}
+
+body .player-hero .hero-stat.is-assists .stat-value {
+  color: var(--px-blue);
+}
+
+body .player-hero .hero-stat.is-mvp .stat-value {
+  color: var(--px-gold);
+}
+
+body .player-hero .stat-label {
+  color: var(--px-muted);
+  font-size: 11px;
+}
+
+body .player-hero-meta {
+  padding-top: 10px;
+  border-top: 2px solid var(--px-line-dark);
+  gap: 6px;
+}
+
+body .player-hero .hero-meta-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--px-line-soft);
+  border-radius: 0;
+  background: #0b141a;
+  font-size: 12px;
+}
+
+body .player-hero .hero-meta-label {
+  color: var(--px-muted);
+}
+
+body .player-hero .hero-meta-value {
+  color: var(--px-gold);
+  font-family: var(--px-font-en);
+  font-size: 10px;
+}
+
+/* 出场明细表 */
+body .player-log-panel {
+  padding: 0 0 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 4px),
+    #12202a;
+}
+
+body .player-log-panel h3 {
+  margin: 0;
+  padding: 11px 13px 9px;
+  background: linear-gradient(180deg, #22343f 0%, #12202a 100%);
+  border-bottom: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  font-size: 17px;
+}
+
+body .player-log-panel .table-wrap {
+  border: 0;
+  background: #0e1a22;
+}
+
+body .player-log-panel .match-log {
+  min-width: 760px;
+}
+
+body .player-log-panel .match-log thead th {
+  background: #0b141a;
+  color: var(--px-gold);
+  border-bottom: 2px solid var(--px-line-dark);
+  padding: 7px 8px;
+}
+
+body .player-log-panel .match-log tbody td {
+  border-bottom: 1px solid var(--px-line-soft);
+  padding: 6px 8px;
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+}
+
+body .player-log-panel .match-log .num-cell {
+  font-family: var(--px-font-en);
+  font-size: 10px;
+}
+
+body .player-log-panel .match-log .mvp-score {
+  color: var(--px-gold);
+  font-family: var(--px-font-en);
+  font-size: 10px;
+}
+
+body .player-log-panel .match-log .card-yellow {
+  color: var(--px-gold);
+}
+
+body .player-log-panel .match-log .card-red {
+  color: var(--px-red);
+}
+
+body .player-log-panel .match-log .stat-hot {
+  color: var(--px-green);
+}
+
+body .player-log-panel .match-log .result-pill {
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  font-size: 11px;
+  padding: 0 6px;
+  min-height: 20px;
+  line-height: 18px;
+}
+
+body .player-log-panel .match-log .result-pill.success {
+  background: var(--px-green);
+  color: #0c1a0e;
+}
+
+body .player-log-panel .match-log .result-pill.error {
+  background: var(--px-red);
+  color: #1a0b0b;
+}
+
+body .player-log-panel .match-log .result-pill.warning {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+body .player-log-panel .match-log .suspension-pill {
+  border: 2px solid var(--px-red-deep);
+  border-radius: 0;
+  background: #2a1413;
+  color: #f1a09d;
+  font-size: 11px;
+  padding: 0 6px;
+}
+
+body .player-log-panel .match-log tbody tr.row-suspended {
+  background: rgba(216, 91, 88, 0.1);
+  box-shadow: inset 3px 0 0 var(--px-red);
+}
+
+/* =========================================================================
+   5. 图表深色适配（只覆盖颜色，不改 SVG 结构）
+   ========================================================================= */
+
+body .team-detail .rank-chart {
+  background: #0b141a;
+  border: 2px solid var(--px-line-dark);
+  padding: 8px;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .team-detail .chart-grid {
+  stroke: #2b3c47;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+body .team-detail .chart-axis-label {
+  fill: var(--px-muted);
+  font-family: var(--px-font-cn);
+  font-size: 10px;
+}
+
+body .team-detail .chart-line {
+  stroke: var(--px-gold);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+body .team-detail .chart-dot {
+  fill: var(--px-pitch-light);
+  stroke: var(--px-line-dark);
+  stroke-width: 2;
+}
+
+body .team-detail .chart-dot-leader {
+  fill: var(--px-gold);
+}
+
+body .team-detail .donut-total {
+  fill: var(--px-cream);
+  font-family: var(--px-font-en);
+  font-size: 13px;
+}
+
+body .team-detail .donut-total-label {
+  fill: var(--px-muted);
+  font-family: var(--px-font-cn);
+  font-size: 8px;
+}
+
+body .team-detail .donut-legend {
+  gap: 2px;
+}
+
+body .team-detail .donut-legend-row {
+  padding: 1px 0;
+  border-bottom: 1px solid var(--px-line-soft);
+  font-family: var(--px-font-cn);
+}
+
+body .team-detail .donut-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--px-line-dark) !important;
+  border-radius: 0;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .team-detail .donut-legend-label {
+  color: var(--px-cream);
+}
+
+body .team-detail .donut-legend-value {
+  color: var(--px-muted);
+  font-family: var(--px-font-en);
+  font-size: 8px;
+}
+
+body .team-detail .chart-empty {
+  border: 2px dashed var(--px-line);
+  border-radius: 0;
+  background: #0e1a22;
+  color: var(--px-muted);
+}
+
+/* =========================================================================
+   6. 窄屏兜底（1440×1000 / 390×844 都要求无整页横向溢出）
+   ========================================================================= */
+
+@media (max-width: 860px) {
+  body .standings-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  body .standings-modes {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  body .standings-modes::-webkit-scrollbar {
+    display: none;
+  }
+
+  body .standings-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  body .leaders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .leaderboard-panel {
+    padding-bottom: 10px;
+  }
+
+  body .team-detail {
+    padding: 0;
+    gap: 12px;
+  }
+
+  body .player-detail {
+    padding: 0;
+    gap: 12px;
+  }
+
+  body .player-hero {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  body .standings-panel .panel-head {
+    padding: 10px 12px 8px;
+  }
+
+  body .standings-board-head {
+    padding: 6px 10px;
+  }
+
+  body .standings-table {
+    min-width: 900px;
+  }
+
+  body .leaderboard-panel h2 {
+    padding: 10px 12px 8px;
+    font-size: 17px;
+  }
+
+  body .team-profile-card,
+  body .form-panel,
+  body .upcoming-panel {
+    padding: 12px 13px;
+  }
+
+  body .team-detail-head h2 {
+    font-size: 21px;
+  }
+
+  body .team-detail-head h2 .team-crest {
+    --s: 28px;
+  }
+
+  body .team-detail .stat-value {
+    font-size: 13px;
+  }
+
+  body .team-detail .stat-tile {
+    padding: 10px 4px;
+  }
+
+  body .team-detail .stat-label {
+    font-size: 11px;
+  }
+
+  body .team-detail .season-panel > summary {
+    padding: 9px 11px;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  body .team-detail .round-count {
+    font-size: 7px;
+  }
+
+  body .team-detail .season-body,
+  body .team-detail .share-body {
+    padding: 10px 10px 12px;
+  }
+
+  body .team-detail .form-row,
+  body .team-detail .upcoming-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  body .team-detail .form-opponent,
+  body .team-detail .upcoming-opponent {
+    flex: 1 1 100%;
+    order: 4;
+  }
+
+  body .player-hero-id h2 {
+    font-size: 22px;
+  }
+
+  body .player-hero .hero-stat {
+    padding: 6px 10px;
+  }
+
+  body .player-hero .stat-value {
+    font-size: 16px;
+  }
+
+  body .player-log-panel h3 {
+    padding: 10px 12px 8px;
+    font-size: 16px;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   7. 网格项收缩兜底
+   .detail-view 是 app-shell 的网格项，默认 min-width:auto 会被表内
+   min-width 撑开，导致整页横向滚动；让榜单相关详情页按容器宽度收缩，
+   横向滚动只发生在 .table-wrap 内部。
+   ------------------------------------------------------------------------- */
+body .app-shell > .detail-view:has(.standings-panel),
+body .app-shell > .detail-view:has(.team-detail),
+body .app-shell > .detail-view:has(.player-detail),
+body .app-shell > .detail-view:has(.leaders-view) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 详情页的隐式 auto 网格列会被表内 min-width 撑成 max-content；强制单列收缩。 */
+body .detail-view:has(.standings-panel),
+body .detail-view:has(.team-detail),
+body .detail-view:has(.player-detail),
+body .detail-view:has(.leaders-view) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body .standings-panel,
+body .team-detail,
+body .player-detail,
+body .leaders-view {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body .team-detail,
+body .player-detail,
+body .leaders-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 640px) {
+  /* 四个维度标签在 390px 内全部可见，不做横向滚动 */
+  body .standings-tab {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
+
+
+/* 桌面端：球员榜三张表在各自面板里完整显示，不做横向滚动。 */
+@media (min-width: 1100px) {
+  body .leaderboard-table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  body .leaderboard-table thead th {
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  body .leaderboard-panel .table-wrap {
+    overflow-x: auto;
+  }
+}
+
+/* 桌面端：球员出场明细表也完整显示。 */
+@media (min-width: 641px) {
+  body .player-log-panel .match-log {
+    min-width: 0;
+    width: 100%;
+  }
+}

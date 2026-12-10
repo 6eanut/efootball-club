@@ -1,4 +1,5 @@
 import { getTeamMark, teamCrestUrl } from './teams.js';
+import { emojiIcon } from './pixel.js';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -132,8 +133,11 @@ export { teamBadge };
 
 // 空状态：图标 + 标题 + 提示，占位高度统一，供各列表空数据时复用。
 export function emptyState(icon, title, hint = '') {
+  const iconNode = typeof icon === 'string' && icon.length <= 4
+    ? el('div', { className: 'empty-state-icon', 'aria-hidden': 'true' }, [emojiIcon(icon, { size: 30 })])
+    : el('div', { className: 'empty-state-icon', text: icon });
   return el('div', { className: 'empty-state' }, [
-    el('div', { className: 'empty-state-icon', text: icon }),
+    iconNode,
     el('div', { className: 'empty-state-title', text: title }),
     hint ? el('div', { className: 'empty-state-hint', text: hint }) : null,
   ]);

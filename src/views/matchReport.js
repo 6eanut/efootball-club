@@ -1,4 +1,5 @@
 import { el, teamBadge } from '../ui.js';
+import { pixelIcon } from '../pixel.js';
 
 // 战报：只读的一场已结算比赛回顾。比分与进球/助攻/牌务/全场最佳都在这里，
 // 点赛程、点近期战绩、点历史交锋都能调出来，方便回忆某一场具体发生了什么。
@@ -15,8 +16,8 @@ function sideTeam(team, role, owner) {
   ]);
 }
 
-function scoreEntry(item) {
-  return el('span', { className: 'report-event' }, [
+function scoreEntry(item, kind) {
+  return el('span', { className: `report-event is-${kind}` }, [
     el('span', { className: 'report-event-name', text: item.name }),
     item.count > 1 ? el('span', { className: 'report-event-count', text: `×${item.count}` }) : null,
   ]);
@@ -26,17 +27,18 @@ function cardEntry(item) {
   const parts = [];
   if (item.yellow > 0) parts.push(`黄 ${item.yellow}`);
   if (item.red > 0) parts.push(`红 ${item.red}`);
-  return el('span', { className: 'report-event is-card' }, [
+  const kind = item.red > 0 ? 'red-card' : 'yellow-card';
+  return el('span', { className: `report-event is-card is-${kind}` }, [
     el('span', { className: 'report-event-name', text: item.name }),
     el('span', { className: 'report-event-count', text: parts.join(' · ') }),
   ]);
 }
 
-function eventPanel(title, icon, items, render) {
+function eventPanel(title, icon, items, render, kind) {
   const list = Array.isArray(items) ? items.filter((item) => item && (item.name || item.count || item.yellow || item.red)) : [];
-  return el('div', { className: 'report-panel' }, [
+  return el('div', { className: `report-panel is-${kind}` }, [
     el('div', { className: 'report-panel-head' }, [
-      icon ? el('span', { className: 'report-panel-icon', text: icon }) : null,
+      icon ? el('span', { className: 'report-panel-icon' }, [pixelIcon(icon, { size: 13 })]) : null,
       el('span', { text: title }),
     ]),
     list.length
@@ -51,9 +53,9 @@ function teamPanels(side, match) {
   const cards = match[`${side}PlayerCards`];
   return el('div', { className: 'report-team-col' }, [
     el('div', { className: 'report-team-col-head' }, [teamBadge(match[`${side}Team`]), el('span', { text: match[`${side}Team`] })]),
-    eventPanel('进球', null, scorers, scoreEntry),
-    eventPanel('助攻', null, assists, scoreEntry),
-    eventPanel('红黄牌', null, cards, cardEntry),
+    eventPanel('进球', 'ball', scorers, (item) => scoreEntry(item, 'goal'), 'goal'),
+    eventPanel('助攻', 'boot', assists, (item) => scoreEntry(item, 'assist'), 'assist'),
+    eventPanel('红黄牌', 'card', cards, cardEntry, 'card'),
   ]);
 }
 
@@ -61,12 +63,18 @@ function mvpCard(match) {
   const mvp = match?.mvp;
   if (!mvp || !mvp.name) {
     return el('div', { className: 'report-mvp is-empty' }, [
-      el('span', { className: 'report-mvp-kicker', text: '全场最佳' }),
+      el('span', { className: 'report-mvp-kicker' }, [
+        el('span', { className: 'report-mvp-icon' }, [pixelIcon('trophy', { size: 13 })]),
+        el('span', { text: '全场最佳' }),
+      ]),
       el('span', { className: 'report-mvp-empty muted', text: '本场没有记录全场最佳' }),
     ]);
   }
   return el('div', { className: 'report-mvp' }, [
-    el('span', { className: 'report-mvp-kicker', text: '全场最佳' }),
+    el('span', { className: 'report-mvp-kicker' }, [
+      el('span', { className: 'report-mvp-icon' }, [pixelIcon('trophy', { size: 13 })]),
+      el('span', { text: '全场最佳' }),
+    ]),
     el('span', { className: 'report-mvp-name' }, [
       teamBadge(mvp.team),
       el('span', { text: mvp.name }),
@@ -93,7 +101,7 @@ export function renderMatchReportView(match, { ownerByTeam = {}, onEdit = null }
   const head = el('div', { className: 'report-head' }, [
     el('div', { className: 'report-head-meta' }, [
       el('span', { className: 'report-kicker', text: `第 ${match.round} 轮 · 第 ${match.matchNumber} 场` }),
-      el('span', { className: 'report-status', text: match.isPlayed ? '战报' : '未进行' }),
+      el('span', { className: match.isPlayed ? 'report-status is-final' : 'report-status is-pending', text: match.isPlayed ? '战报' : '未进行' }),
     ]),
     onEdit
       ? el('button', { className: 'button ghost small', type: 'button', text: '修改这场', onClick: (event) => { event?.stopPropagation?.(); onEdit(match); } })
@@ -117,9 +125,9 @@ export function renderMatchReportView(match, { ownerByTeam = {}, onEdit = null }
     el('div', { className: 'report-scoreboard' }, [
       sideTeam(match.homeTeam, '主', ownerByTeam[match.homeTeam]),
       el('span', { className: 'report-score' }, [
-        el('span', { className: 'report-score-num', text: String(match.homeGoals) }),
+        el('span', { className: 'report-score-num px-en', text: String(match.homeGoals) }),
         el('span', { className: 'report-score-sep', text: ':' }),
-        el('span', { className: 'report-score-num', text: String(match.awayGoals) }),
+        el('span', { className: 'report-score-num px-en', text: String(match.awayGoals) }),
       ]),
       sideTeam(match.awayTeam, '客', ownerByTeam[match.awayTeam]),
     ]),

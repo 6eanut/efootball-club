@@ -1,0 +1,986 @@
+/* =========================================================================
+   新闻页皮肤：游戏世界里的体育报刊 + 纸面下方的投注终端。
+   旧 styles.css 的分组 / 层级 / 数量结构全部保留，这里只覆盖画法。
+   优先级统一用 body .news-view … 压过 styles.css 与 theme.css。
+   ========================================================================= */
+
+body .news-view {
+  --news-paper: #e8e6d9;
+  --news-paper-2: #f2f0e4;
+  --news-ink: #121a20;
+  --news-ink-soft: #3e474e;
+  --news-rule: rgba(18, 26, 32, 0.24);
+  --news-red: #9c3432;
+  display: grid;
+  gap: 22px;
+}
+
+/* ── 一、报纸：米白纸面 + 深墨字 ───────────────────────────────────── */
+
+body .news-view .news-hero {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: clamp(14px, 2.1vw, 30px);
+  color: var(--news-ink);
+  background-color: var(--news-paper);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(18, 26, 32, 0.032) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(18, 26, 32, 0.018) 0 1px, transparent 1px 5px);
+  border: 3px solid var(--px-line-dark);
+  box-shadow:
+    inset 0 0 0 2px rgba(18, 26, 32, 0.08),
+    8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+
+body .news-view .news-hero::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px solid rgba(18, 26, 32, 0.12);
+  pointer-events: none;
+}
+
+/* 纸面里所有次要文字统一换成墨灰，保证长时间阅读的对比度。 */
+body .news-view .news-hero .muted,
+body .news-view .news-hero .news-card-detail,
+body .news-view .news-hero .news-row-detail,
+body .news-view .news-hero .news-row-cat,
+body .news-view .news-hero .news-group-count {
+  color: var(--news-ink-soft);
+}
+
+/* --- 报头 --- */
+
+body .news-view .news-masthead {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0 12px;
+  border-bottom: 4px double var(--news-ink);
+}
+
+body .news-view .news-masthead-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0 5px;
+  border-bottom: 2px solid var(--news-ink);
+  font-family: var(--px-font-en);
+  font-size: 8px;
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 5px;
+}
+
+body .news-view .news-masthead-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--news-ink);
+  background: var(--news-ink);
+  border: 2px solid var(--news-ink);
+  box-shadow: 3px 3px 0 rgba(18, 26, 32, 0.22);
+}
+
+body .news-view .news-masthead-icon .px-icon {
+  width: 30px;
+  height: 30px;
+}
+
+body .news-view .news-masthead-title {
+  min-width: 0;
+  font-family: var(--px-font-en);
+  font-size: clamp(13px, 2vw, 26px);
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--news-ink);
+  overflow-wrap: anywhere;
+}
+
+body .news-view .news-masthead-sub {
+  font-family: var(--px-font-cn);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0.42em;
+  color: var(--news-ink);
+}
+
+body .news-view .news-masthead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  font-family: var(--px-font-cn);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-masthead-meta span {
+  padding-right: 10px;
+  margin-right: 10px;
+  border-right: 1px dashed var(--news-rule);
+}
+
+body .news-view .news-masthead-meta span:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+
+/* --- 版次条：保留原有的 .news-head / 标题文案 --- */
+
+body .news-view .news-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding-bottom: 7px;
+  border-bottom: 2px solid var(--news-ink);
+}
+
+body .news-view .news-head h2 {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--news-ink);
+}
+
+body .news-view .news-head h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--news-red);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.25);
+  transform: translateY(-1px);
+}
+
+body .news-view .news-head-en {
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-head p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--news-ink-soft);
+  text-align: right;
+}
+
+/* --- 版面：头条横跨整幅，其余三栏 / 两栏 / 单栏 --- */
+
+body .news-view .news-headlines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+body .news-view .news-card {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  align-content: start;
+  padding: 15px 16px 14px;
+  border: 2px solid var(--news-ink);
+  border-top: 5px solid var(--tier-color, var(--news-ink));
+  border-radius: 0;
+  background: var(--news-paper-2);
+  background-image: none;
+  box-shadow: 4px 4px 0 rgba(18, 26, 32, 0.16);
+  clip-path: none;
+  filter: none;
+  color: var(--news-ink);
+}
+
+/* 报印刷版的等级色：比屏幕色更深一档，落在纸上不刺眼。 */
+body .news-view .news-hero .tier-legend { --tier-color: #5a2f93; }
+body .news-view .news-hero .tier-epic { --tier-color: #92570f; }
+body .news-view .news-hero .tier-rare { --tier-color: #1f4f9e; }
+body .news-view .news-hero .tier-common { --tier-color: #4f5a64; }
+
+body .news-view .news-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--news-ink);
+}
+
+body .news-view .news-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body .news-view .news-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--news-ink);
+  background: var(--news-ink);
+  border: 2px solid var(--news-ink);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.22);
+  margin-top: 1px;
+}
+
+body .news-view .news-icon .px-icon {
+  width: 18px;
+  height: 18px;
+}
+
+body .news-view .news-card-detail {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-cat {
+  flex: 0 0 auto;
+  padding: 2px 7px 1px;
+  font-family: var(--px-font-cn);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--news-paper-2);
+  background: var(--news-red);
+  border: 1px solid var(--news-ink);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.22);
+}
+
+body .news-view .news-crests {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body .news-view .news-crests .team-crest {
+  --s: 20px;
+  border-color: var(--news-ink);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.22);
+}
+
+body .news-view .news-difficulty {
+  height: 8px;
+  border: 1px solid var(--news-ink);
+  border-radius: 0;
+  background-color: #d7d3c2;
+  background-image: repeating-linear-gradient(90deg, rgba(18, 26, 32, 0.16) 0 4px, transparent 4px 8px);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+body .news-view .news-difficulty-fill {
+  height: 100%;
+  border-radius: 0;
+  background: var(--tier-color, var(--news-ink));
+  transition: width 0.3s steps(5, end);
+}
+
+/* --- 头条大卡：左侧文章，右侧 CSS 像素球场插画 --- */
+
+body .news-view .news-card.is-lead {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.55fr) minmax(200px, 0.85fr);
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas:
+    "top    art"
+    "title  art"
+    "detail art"
+    "diff   art";
+  align-items: start;
+  gap: 10px 24px;
+  padding: 20px 22px;
+  border-top-width: 7px;
+}
+
+body .news-view .news-card.is-lead .news-card-top { grid-area: top; }
+body .news-view .news-card.is-lead .news-card-title { grid-area: title; }
+body .news-view .news-card.is-lead .news-card-detail { grid-area: detail; align-self: start; }
+body .news-view .news-card.is-lead .news-difficulty { grid-area: diff; align-self: end; }
+body .news-view .news-card.is-lead .news-lead-art { grid-area: art; align-self: start; }
+
+body .news-view .news-card.is-lead .news-card-title {
+  font-size: clamp(20px, 2.3vw, 32px);
+  line-height: 1.35;
+  gap: 12px;
+}
+
+body .news-view .news-card.is-lead .news-icon {
+  width: 34px;
+  height: 34px;
+  color: var(--news-ink);
+  background: var(--news-red);
+  border-color: var(--news-ink);
+  box-shadow: 3px 3px 0 rgba(18, 26, 32, 0.22);
+}
+
+body .news-view .news-card.is-lead .news-icon .px-icon {
+  width: 26px;
+  height: 26px;
+}
+
+body .news-view .news-card.is-lead .news-card-detail {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+body .news-view .news-card.is-lead .news-crests .team-crest {
+  --s: 28px;
+}
+
+/* 纯 CSS 像素插画：夜空、看台、泛光灯、草坪、球门与足球。 */
+body .news-view .news-lead-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 170px;
+  overflow: hidden;
+  border: 2px solid var(--news-ink);
+  background: #14212b;
+  box-shadow: inset 0 0 0 2px rgba(232, 230, 217, 0.14);
+}
+
+body .news-view .news-art-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #0b141b 0%, #14212b 58%, #1c3038 100%);
+}
+
+body .news-view .news-art-stand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18%;
+  height: 34%;
+  background: #1c2c38;
+  border-top: 3px solid #0a1218;
+  border-bottom: 3px solid #0a1218;
+}
+
+body .news-view .news-art-crowd {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 24%;
+  height: 22%;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(232, 230, 217, 0.5) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(0deg, rgba(242, 206, 118, 0.42) 0 2px, transparent 2px 7px);
+}
+
+body .news-view .news-art-lamp {
+  position: absolute;
+  bottom: 33%;
+  width: 6px;
+  height: 47%;
+  background: #0a1218;
+}
+
+body .news-view .news-art-lamp.is-left { left: 15%; }
+body .news-view .news-art-lamp.is-right { right: 15%; }
+
+body .news-view .news-art-lamp::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -5px;
+  width: 28px;
+  height: 11px;
+  background: #f2ce76;
+  box-shadow:
+    0 0 0 3px #0a1218,
+    0 0 0 8px rgba(242, 206, 118, 0.16);
+}
+
+body .news-view .news-art-pitch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  background-color: #32734d;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(232, 230, 217, 0.09) 0 12.5%, transparent 12.5% 25%),
+    linear-gradient(180deg, rgba(7, 12, 17, 0.22) 0%, transparent 40%);
+  border-top: 3px solid #0a1218;
+}
+
+body .news-view .news-art-pitch::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(232, 230, 217, 0.5);
+  transform: translateX(-1px);
+}
+
+body .news-view .news-art-goal {
+  position: absolute;
+  left: 50%;
+  bottom: 35%;
+  width: 26%;
+  height: 16%;
+  transform: translateX(-50%);
+  border: 3px solid #e8e6d9;
+  border-bottom: 0;
+  box-shadow: 0 3px 0 rgba(7, 12, 17, 0.6);
+}
+
+body .news-view .news-art-ball {
+  position: absolute;
+  right: 14%;
+  bottom: 15%;
+  width: 16px;
+  height: 16px;
+  background: #e8e6d9;
+  border: 2px solid #0a1218;
+  box-shadow: inset -5px -5px 0 #121a20;
+}
+
+/* 图片说明条，像报刊上的图注。 */
+body .news-view .news-lead-art::after {
+  content: "MATCHDAY";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 3px 6px 2px;
+  background: var(--news-ink);
+  color: var(--news-paper-2);
+  font-family: var(--px-font-en);
+  font-size: 7px;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+}
+
+/* --- 更多看点：报纸的第二版，按球队分堆、双栏排版 --- */
+
+body .news-view .news-more {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 4px double var(--news-ink);
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  clip-path: none;
+  filter: none;
+  color: var(--news-ink);
+}
+
+body .news-view .news-more .panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--news-ink);
+}
+
+body .news-view .news-more .panel-head h3 {
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--news-ink);
+}
+
+body .news-view .news-more .panel-head h3::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  background: var(--news-red);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.25);
+  transform: translateY(-1px);
+}
+
+body .news-view .news-more .news-count {
+  font-size: 11.5px;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-group {
+  min-width: 0;
+}
+
+body .news-view .news-group + .news-group {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(18, 26, 32, 0.45);
+}
+
+body .news-view .news-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+  font-family: var(--px-font-cn);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--news-ink);
+}
+
+body .news-view .news-group-head .team-crest {
+  --s: 18px;
+  border-color: var(--news-ink);
+  box-shadow: 1px 1px 0 rgba(18, 26, 32, 0.25);
+}
+
+body .news-view .news-group-count {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+body .news-view .news-group .news-list {
+  display: block;
+  margin: 0;
+  padding: 8px 0 4px;
+  column-count: 2;
+  column-gap: 30px;
+  column-rule: 1px solid rgba(18, 26, 32, 0.28);
+}
+
+body .news-view .news-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border: 1px solid rgba(18, 26, 32, 0.32);
+  border-left: 4px solid var(--tier-color, var(--news-ink));
+  border-radius: 0;
+  background: var(--news-paper-2);
+  box-shadow: 2px 2px 0 rgba(18, 26, 32, 0.12);
+  color: var(--news-ink);
+}
+
+body .news-view .news-row-icon {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  color: var(--news-ink);
+  background: var(--news-ink);
+  border: 2px solid var(--news-ink);
+}
+
+body .news-view .news-row-icon .px-icon {
+  width: 15px;
+  height: 15px;
+}
+
+body .news-view .news-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+body .news-view .news-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--news-ink);
+  overflow-wrap: anywhere;
+}
+
+body .news-view .news-row-detail {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+body .news-view .news-row-cat {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+}
+
+/* 纸面空状态：深墨虚线框 + 像素图标，不用 Emoji。 */
+body .news-view .news-hero .empty-state {
+  padding: 30px 16px;
+  border: 2px dashed var(--news-ink);
+  border-radius: 0;
+  background: rgba(18, 26, 32, 0.045);
+  clip-path: none;
+  color: var(--news-ink-soft);
+}
+
+body .news-view .news-hero .empty-state-icon {
+  color: var(--news-red);
+}
+
+body .news-view .news-hero .empty-state-title {
+  color: var(--news-ink);
+  font-family: var(--px-font-cn);
+}
+
+body .news-view .news-hero .empty-state-hint {
+  color: var(--news-ink-soft);
+}
+
+/* ── 二、赔率：深色投注终端，与纸面形成硬对比 ───────────────────── */
+
+body .news-view .news-odds {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  color: var(--px-cream);
+  background-color: #081016;
+  background-image: repeating-linear-gradient(0deg, rgba(111, 168, 199, 0.055) 0 1px, transparent 1px 3px);
+  border: 3px solid var(--px-line-dark);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px #243844,
+    8px 8px 0 rgba(0, 0, 0, 0.55);
+  clip-path: none;
+  filter: none;
+  overflow: hidden;
+}
+
+body .news-view .odds-terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: #122230;
+  border-bottom: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 -2px 0 rgba(232, 230, 217, 0.05);
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  color: var(--px-gold);
+}
+
+body .news-view .odds-terminal-led {
+  width: 8px;
+  height: 8px;
+  background: var(--px-green);
+  box-shadow: 0 0 0 2px #05090d;
+  animation: px-blink 1.6s steps(1) infinite;
+}
+
+body .news-view .odds-terminal-bar.is-closed .odds-terminal-led {
+  background: var(--px-red);
+  animation: none;
+}
+
+body .news-view .odds-terminal-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px 18px;
+}
+
+body .news-view .news-odds .panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 8px;
+  border-bottom: 2px solid var(--px-line-soft);
+}
+
+body .news-view .news-odds h3 {
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--px-gold);
+}
+
+body .news-view .news-odds h3::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  background: var(--px-green);
+  box-shadow: 0 0 0 2px #05090d;
+  transform: translateY(-1px);
+}
+
+body .news-view .odds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 2px solid #2f5a48;
+  border-radius: 0;
+  background: #0e211c;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  font-family: var(--px-font-cn);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--px-green);
+  white-space: nowrap;
+  clip-path: var(--px-cut-sm);
+}
+
+body .news-view .odds-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  box-shadow: 0 0 0 1px #05090d;
+}
+
+body .news-view .odds-status.finished {
+  color: var(--px-muted);
+  background: #1b2731;
+  border-color: var(--px-line);
+}
+
+body .news-view .odds-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--px-line);
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--px-gold);
+}
+
+body .news-view .odds-subtitle::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--px-gold);
+  box-shadow: 0 0 0 1px #05090d;
+}
+
+body .news-view .odds-subtitle::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--px-line) 0 6px, transparent 6px 12px);
+}
+
+body .news-view .news-odds .table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 2px solid var(--px-line);
+  background: #0b151b;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+body .news-view .odds-table {
+  min-width: 560px;
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--px-font-cn);
+}
+
+body .news-view .odds-table th {
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--px-gold-dark);
+  background: #14222c;
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: var(--px-gold);
+}
+
+body .news-view .odds-table th.num-cell {
+  text-align: right;
+}
+
+body .news-view .odds-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--px-line-soft);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--px-cream);
+  vertical-align: middle;
+}
+
+body .news-view .odds-table td.num-cell {
+  text-align: right;
+}
+
+body .news-view .odds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body .news-view .odd-value {
+  display: block;
+  font-family: var(--px-font-en);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .news-view .odd-percent {
+  display: block;
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  line-height: 1.7;
+  color: var(--px-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body .news-view .player-name {
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .news-view .player-team {
+  font-size: 12px;
+  color: var(--px-muted);
+}
+
+body .news-view .news-odds .empty-state {
+  border-color: var(--px-gold-dark);
+  background: rgba(242, 206, 118, 0.05);
+  color: var(--px-muted);
+  clip-path: none;
+}
+
+body .news-view .news-odds .empty-state-icon {
+  color: var(--px-gold);
+}
+
+body .news-view .news-odds .empty-state-title {
+  color: var(--px-cream);
+}
+
+body .news-view .news-odds .empty-state-hint {
+  color: var(--px-muted);
+}
+
+/* ── 响应式：桌面两/三栏，窄屏单栏；表格留在自己的滚动框里 ─────── */
+
+@media (max-width: 1180px) {
+  body .news-view .news-headlines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  body .news-view .news-card.is-lead {
+    grid-template-columns: minmax(0, 1.35fr) minmax(170px, 0.75fr);
+    gap: 9px 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  body .news-view .news-headlines {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  body .news-view .news-card.is-lead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "top"
+      "art"
+      "title"
+      "detail"
+      "diff";
+    gap: 10px;
+    padding: 16px;
+  }
+
+  body .news-view .news-lead-art {
+    min-height: 150px;
+    aspect-ratio: 16 / 9;
+  }
+
+  body .news-view .news-card.is-lead .news-card-top {
+    flex-wrap: wrap;
+  }
+
+  body .news-view .news-head p {
+    text-align: left;
+  }
+
+  body .news-view .news-group .news-list {
+    column-count: 1;
+    column-rule: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  body .news-view .news-masthead-kicker {
+    font-size: 7px;
+    letter-spacing: 0.06em;
+  }
+
+  body .news-view .news-masthead-sub {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+  }
+
+  body .news-view .news-head h2 {
+    font-size: 18px;
+  }
+
+  body .news-view .news-card.is-lead .news-card-title {
+    font-size: 20px;
+  }
+
+  body .news-view .news-card.is-lead .news-card-detail {
+    font-size: 13.5px;
+  }
+
+  body .news-view .odds-terminal-body {
+    padding: 12px 12px 16px;
+  }
+
+  body .news-view .odds-terminal-bar {
+    padding: 5px 10px;
+    font-size: 8px;
+  }
+}

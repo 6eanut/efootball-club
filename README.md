@@ -1,8 +1,11 @@
-# efootball-league
+# eFootball Club · 16-bit 像素足球经理
 
-一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版）。
+一个可直接部署到 GitHub Pages 的中文足球联赛管理网页（俱乐部版），
+现在长成 **16-bit 像素风足球经理模拟器**：深黑蓝球场、冠军金 HUD、像素记分牌、
+体育报刊式新闻与荣誉陈列室。业务逻辑与数据格式保持原样，老存档继续可用。
 
-> 在线预览：https://se6het.github.io/efootball-club/
+> 在线预览：https://6eanut.github.io/efootball-club/
+> 开发分支：`pixel-ui`（不直接合并 `main`；Pages 从 `gh-pages` 发布）
 
 ## 功能
 
@@ -35,4 +38,14 @@ npm test
 ## GitHub Pages
 
 仓库根目录可直接作为 Pages 源，不需要构建步骤。
-在 GitHub 仓库设置里把 Pages 来源指向 `main` 分支的 `/ (root)`。
+本项目的像素版从 `gh-pages` 分支发布（`main` 保持原样），
+在 GitHub 仓库设置里把 Pages 来源指向 `gh-pages` 分支的 `/ (root)`。
+`pixel-ui` 是开发分支；发布时把它的内容同步到 `gh-pages`。
+
+## 像素 UI
+
+- 设计契约与组件约定见 [`docs/PIXEL-DESIGN.md`](docs/PIXEL-DESIGN.md)
+- 字体：英文/比分使用 Press Start 2P，中文使用缝合像素字体 12px Proportional
+  （均为 SIL OFL 1.1，字体文件已自托管在 `assets/fonts/`）
+- 图标：`src/pixel.js` 内的 16×16 像素 SVG，全站不使用 Emoji
+- 主题：`styles/theme.css` + 页面级 `styles/*.css`，旧 `styles.css` 只保留布局底座

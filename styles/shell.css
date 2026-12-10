@@ -1,0 +1,535 @@
+/* =========================================================================
+   Shell: game HUD, season progress, world banner, archive header
+   ========================================================================= */
+
+body .game-hud {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto minmax(180px, 1fr);
+  align-items: stretch;
+  gap: 0;
+  border: 3px solid var(--px-line-dark);
+  background:
+    repeating-linear-gradient(90deg, rgba(50, 115, 77, 0.14) 0 4px, transparent 4px 8px),
+    linear-gradient(180deg, #182833 0%, #101b24 100%);
+  box-shadow:
+    inset 0 0 0 2px var(--px-line-soft),
+    6px 6px 0 rgba(0, 0, 0, 0.55);
+  clip-path: var(--px-cut);
+  position: relative;
+}
+
+/* 顶部一条像素草坪横带 */
+body .game-hud::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--px-pitch) 0 12px, var(--px-pitch-dark) 12px 24px);
+  border-bottom: 2px solid var(--px-line-dark);
+  pointer-events: none;
+}
+
+body .hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px 14px;
+  border-right: 2px solid var(--px-line-soft);
+  min-width: 0;
+}
+
+body .hud-emblem {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, var(--px-pitch-dark) 0 6px, #2c6547 6px 12px);
+  border: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 0 0 2px rgba(232, 230, 217, 0.18), 3px 3px 0 rgba(0, 0, 0, 0.5);
+  color: var(--px-cream);
+  clip-path: var(--px-cut-sm);
+}
+
+body .hud-emblem .px-icon {
+  width: 32px;
+  height: 32px;
+}
+
+body .hud-wordmark {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+body .hud-title {
+  font-family: var(--px-font-en);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--px-gold);
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 #05090d;
+  white-space: nowrap;
+}
+
+body .hud-sub {
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body .hud-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  color: var(--px-muted);
+  border-left: 2px solid var(--px-line-soft);
+  border-right: 2px solid var(--px-line-soft);
+  justify-content: center;
+}
+
+body .hud-status .status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--px-green);
+  box-shadow: 0 0 0 2px var(--px-line-dark);
+  animation: px-blink 1.4s steps(1) infinite;
+}
+
+body .hud-status .status-text {
+  font-family: var(--px-font-en);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--px-cream);
+  white-space: nowrap;
+}
+
+body .hud-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+body .hud-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+}
+
+body .game-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 2px solid var(--px-line-soft);
+  background: rgba(7, 12, 17, 0.35);
+}
+
+body .game-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 10px;
+  border: 2px solid var(--px-line-dark);
+  background: #16242e;
+  color: var(--px-muted);
+  font-family: var(--px-font-cn);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  clip-path: var(--px-cut-sm);
+  transition: transform 60ms steps(2);
+}
+
+body .game-nav-item .px-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.85;
+}
+
+body .game-nav-item:hover {
+  background: #22343f;
+  color: var(--px-cream);
+}
+
+body .game-nav-item:active {
+  transform: translateY(2px);
+}
+
+body .game-nav-item.is-active {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  border-color: var(--px-line-dark);
+  box-shadow: inset 0 -4px 0 var(--px-gold-deep), 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .game-nav-item.is-active .px-icon {
+  filter: brightness(0.25) saturate(0);
+  opacity: 1;
+}
+
+body .game-nav-item.is-active::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--px-red);
+  box-shadow: 0 0 0 2px var(--px-line-dark);
+  margin-left: 2px;
+}
+
+/* --- 赛季进度 --- */
+body .hud-progress-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+body .progress-card {
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-panel-2);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft), 4px 4px 0 rgba(0, 0, 0, 0.5);
+  clip-path: var(--px-cut);
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+body .progress-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body .progress-kicker {
+  font-family: var(--px-font-en);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--px-muted);
+}
+
+body .progress-nums {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+body .progress-nums .done {
+  font-family: var(--px-font-en);
+  font-size: 18px;
+  color: var(--px-gold);
+}
+
+body .progress-nums .total {
+  font-size: 12px;
+  color: var(--px-muted);
+}
+
+body .progress-track {
+  height: 16px;
+  background: #0a141a;
+  border: 2px solid var(--px-line-dark);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  position: relative;
+  padding: 2px;
+}
+
+/* 分段刻度：每 8px 一道暗缝，像 LED 进度条 */
+body .progress-track::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgba(7, 12, 17, 0.75) 6px 8px);
+}
+
+body .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--px-pitch) 0%, var(--px-green) 100%);
+  box-shadow: inset 0 2px 0 rgba(232, 230, 217, 0.25);
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+body .progress-fill.done {
+  background: linear-gradient(90deg, var(--px-gold-deep), var(--px-gold));
+}
+
+body .progress-badge {
+  justify-self: start;
+  border: 2px solid var(--px-line-dark);
+  padding: 2px 8px;
+  background: var(--px-gold);
+  color: var(--px-ink);
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+}
+
+body .progress-badge.finished {
+  animation: px-glint 2s steps(2) infinite;
+}
+
+/* --- 足球世界横幅 --- */
+body .world-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--px-line-dark);
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.05) 0 4px, transparent 4px 8px),
+    var(--px-panel-2);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft), 4px 4px 0 rgba(0, 0, 0, 0.5);
+  clip-path: var(--px-cut);
+}
+
+body .world-strip-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body .world-strip-logo {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: #0c161d;
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+}
+
+body .world-strip-title {
+  margin: 0;
+  font-size: 16px;
+  font-family: var(--px-font-cn);
+  color: var(--px-cream);
+}
+
+body .world-strip-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--px-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .world-strip-enter {
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-gold);
+  color: var(--px-ink);
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  padding: 7px 12px;
+  box-shadow: inset 0 -3px 0 var(--px-gold-deep), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  clip-path: var(--px-cut-sm);
+  white-space: nowrap;
+}
+
+body .world-strip-enter:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+/* --- 档案页沿用同一套头图 --- */
+body .brand-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border: 3px solid var(--px-line-dark);
+  background:
+    repeating-linear-gradient(90deg, rgba(50, 115, 77, 0.14) 0 4px, transparent 4px 8px),
+    linear-gradient(180deg, #182833 0%, #101b24 100%);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft), 6px 6px 0 rgba(0, 0, 0, 0.55);
+  clip-path: var(--px-cut);
+  padding: 14px 18px;
+  position: relative;
+}
+
+body .brand-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--px-pitch) 0 12px, var(--px-pitch-dark) 12px 24px);
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+body .brand-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+body .brand-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #0c161d;
+  border: 2px solid var(--px-line-dark);
+  color: var(--px-gold);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+  flex: 0 0 auto;
+}
+
+body .brand h1 {
+  margin: 0;
+  font-family: var(--px-font-cn);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--px-gold);
+  text-shadow: 2px 2px 0 #05090d;
+}
+
+body .brand p,
+body .brand-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--px-muted);
+}
+
+body .banner-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 档案页返回条 */
+body .detail-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body .back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--px-line-dark);
+  background: var(--px-panel-3);
+  color: var(--px-cream);
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  padding: 7px 12px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  clip-path: var(--px-cut-sm);
+}
+
+body .back-button:hover {
+  color: var(--px-gold);
+  background: #2b4250;
+}
+
+body .back-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+/* --- 响应式 --- */
+@media (max-width: 1080px) {
+  body .game-hud {
+    grid-template-columns: 1fr auto;
+  }
+
+  body .hud-status {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border: 0;
+    border-top: 2px solid var(--px-line-soft);
+    padding: 6px;
+  }
+
+  body .hud-actions {
+    border-left: 2px solid var(--px-line-soft);
+  }
+
+  body .game-nav {
+    grid-row: 4;
+  }
+
+  body .hud-progress-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  body .hud-brand {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  body .hud-emblem {
+    width: 42px;
+    height: 42px;
+  }
+
+  body .hud-emblem .px-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  body .hud-title {
+    font-size: 12px;
+  }
+
+  body .hud-sub {
+    font-size: 11px;
+  }
+
+  body .hud-actions {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+
+  body .hud-actions .button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  body .game-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 6px;
+    gap: 4px;
+  }
+
+  body .game-nav-item {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+
+}
+
+/* 覆盖旧版圆角胶囊进度徽章 */
+body .progress-badge,
+body .progress-badge.finished {
+  border-radius: 0;
+  background: var(--px-gold);
+  color: var(--px-ink);
+  border: 2px solid var(--px-line-dark);
+  box-shadow: inset 0 -3px 0 var(--px-gold-deep), 2px 2px 0 rgba(0, 0, 0, 0.45);
+  padding: 3px 8px;
+  font-size: 12px;
+}

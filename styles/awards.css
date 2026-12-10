@@ -1,0 +1,1926 @@
+/* =========================================================================
+   eFootball Club — 荣誉线像素皮肤
+   颁奖：赛季结算仪式（冠军横幅 / 2-1-3 领奖台 / 金银铜 / 克制庆祝）
+   档案：荣誉陈列室（教练经理档案 / 赛季录像带 / 奖杯柜 / 世界之最）
+   旧 styles.css 仍是布局底座，这里只在末尾用 body 前缀覆写外观。
+   ========================================================================= */
+
+/* =========================================================================
+   PART 1 — 颁奖仪式 AWARDS CEREMONY
+   ========================================================================= */
+
+body .awards-stage {
+  display: grid;
+  gap: 18px;
+  position: relative;
+}
+
+/* ---- 冠军横幅：像素颁奖台的主背板 ---- */
+body .awards-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 24px 28px 26px;
+  overflow: hidden;
+  border: 3px solid var(--px-line-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.10) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 8px),
+    linear-gradient(118deg, #3b3a25 0%, #1c2c38 50%, #101820 100%);
+  box-shadow: inset 0 0 0 2px var(--px-gold-dark);
+  filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.55));
+  clip-path: var(--px-cut);
+  animation: px-rise 260ms steps(4) both;
+}
+
+/* 顶部金色横条：仪式背板的灯带 */
+body .awards-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,
+    var(--px-gold) 0 14px, var(--px-gold-deep) 14px 28px);
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+/* 右下角一小撮像素礼花：克制、不抢正文 */
+body .awards-hero::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  width: 34px;
+  height: 20px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--px-gold), var(--px-gold)) 0 0 / 5px 5px no-repeat,
+    linear-gradient(var(--px-cream), var(--px-cream)) 11px 7px / 3px 3px no-repeat,
+    linear-gradient(var(--px-red), var(--px-red)) 24px 0 / 5px 5px no-repeat,
+    linear-gradient(var(--px-green), var(--px-green)) 29px 12px / 3px 3px no-repeat;
+  opacity: 0.75;
+  animation: px-blink 2.8s steps(2) infinite;
+}
+
+body .awards-hero-trophy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--px-gold-deep);
+  background: #0c161d;
+  box-shadow: inset 0 0 0 2px rgba(242, 206, 118, 0.18), 3px 3px 0 rgba(0, 0, 0, 0.5);
+  filter: none;
+}
+
+body .awards-hero-trophy .px-icon {
+  animation: px-glint 3s steps(2) infinite;
+}
+
+body .awards-hero-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+body .awards-hero-kicker {
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: var(--px-gold);
+  text-shadow: 2px 2px 0 #05090d;
+}
+
+body .awards-hero-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body .awards-hero-team .team-crest {
+  --s: 46px;
+}
+
+body .awards-hero-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--px-cream);
+  text-shadow: 3px 3px 0 #05090d;
+}
+
+body .awards-hero-line {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.85;
+  color: var(--px-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body .awards-hero-scorer {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--px-cream);
+  background: #0e1a22;
+  border: 2px solid var(--px-line-dark);
+  clip-path: var(--px-cut-sm);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .awards-hero-scorer-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .awards-hero-scorer-label {
+  color: var(--px-muted);
+  font-weight: 400;
+}
+
+body .awards-hero-scorer-name {
+  font-weight: 700;
+  color: var(--px-gold);
+}
+
+body .awards-hero-medal {
+  flex: none;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--px-gold-dark);
+  background: #0c161d;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  filter: none;
+}
+
+/* ---- 奖项面板：颁奖台侧面的展板 ---- */
+body .award-panel {
+  padding: 16px;
+  border: 3px solid var(--px-line-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #1b2b36, #101b24);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+  clip-path: var(--px-cut);
+}
+
+body .award-podium-panel {
+  background:
+    repeating-linear-gradient(90deg, rgba(50, 115, 77, 0.12) 0 18px, transparent 18px 36px),
+    linear-gradient(180deg, #1b2b36, #101b24);
+}
+
+body .award-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .award-panel-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0c161d;
+  color: var(--px-gold);
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+  font-size: 0;
+}
+
+body .award-prize-chip {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 2px solid var(--px-gold-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  color: var(--px-gold);
+  font-size: 12px;
+  font-weight: 700;
+  clip-path: var(--px-cut-sm);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+body .award-prize-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .award-winners {
+  display: grid;
+  gap: 8px;
+}
+
+body .award-winner {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #16232d;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+  border-left: 4px solid var(--px-gold-deep);
+}
+
+body .award-winner-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  color: var(--px-ink);
+  background: var(--px-gold);
+  font-size: 9px;
+  line-height: 1;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .award-winner-index-star {
+  background: #0c161d;
+  color: var(--px-gold);
+  border: 2px solid var(--px-gold-dark);
+  box-shadow: none;
+}
+
+body .award-winner-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+body .award-winner-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .award-empty-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+body .award-golden {
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.09) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #2b2f24, #1c2c38 60%, #101b24);
+  box-shadow: inset 0 0 0 2px var(--px-gold-dark);
+}
+
+/* ---- 2-1-3 领奖台：冠军一台最高，金银铜三色台阶 ---- */
+body .podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 30px 4px 20px;
+}
+
+body .podium-slot {
+  min-height: 1px;
+}
+
+body .podium-card {
+  --podium-rim: var(--px-gold);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 18px 12px 30px;
+  text-align: center;
+  border: 3px solid var(--px-line-dark);
+  border-radius: 0;
+  background: var(--px-panel);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+  clip-path: var(--px-cut);
+}
+
+/* 台阶基座：每家一块不同颜色的台面 */
+body .podium-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  border-top: 2px solid var(--px-line-dark);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 8px),
+    var(--podium-rim);
+}
+
+body .podium-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--px-cream);
+  overflow-wrap: anywhere;
+}
+
+body .podium-card .team-crest {
+  --s: 44px;
+}
+
+body .podium-card .award-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+body .award-podium-medal {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  font-size: 0;
+}
+
+body .podium-card .award-amount {
+  font-family: var(--px-font-en);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--px-gold);
+  text-shadow: 2px 2px 0 #05090d;
+}
+
+body .podium-card .badge {
+  color: var(--px-muted);
+}
+
+body .podium .award-card.podium-card.gold {
+  --podium-rim: var(--px-gold);
+  border-color: var(--px-gold-deep);
+  padding: 26px 14px 34px;
+  background:
+    repeating-linear-gradient(0deg, rgba(242, 206, 118, 0.07) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #3b402d 0%, #26313a 46%, #1c2c38 100%);
+  box-shadow: inset 0 0 0 2px rgba(242, 206, 118, 0.35), inset 0 0 0 4px rgba(242, 206, 118, 0.10);
+  transform: translateY(-16px);
+}
+
+body .podium-card.gold h3 {
+  font-size: 18px;
+  color: var(--px-gold);
+}
+
+body .podium-card.gold .award-podium-medal .px-icon {
+  filter: drop-shadow(0 0 4px rgba(242, 206, 118, 0.8));
+}
+
+body .podium .award-card.podium-card.silver {
+  --podium-rim: #c9d2d8;
+  border-color: #8d9aa6;
+  background:
+    repeating-linear-gradient(0deg, rgba(201, 210, 216, 0.05) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #2e3a44, #1c2c38);
+  box-shadow: inset 0 0 0 2px rgba(201, 210, 216, 0.22);
+}
+
+body .podium-card.silver .award-podium-medal .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .podium .award-card.podium-card.bronze {
+  --podium-rim: #c98a5b;
+  border-color: #8e5c35;
+  background:
+    repeating-linear-gradient(0deg, rgba(201, 138, 91, 0.06) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #37302a, #1c2c38);
+  box-shadow: inset 0 0 0 2px rgba(201, 138, 91, 0.22);
+  transform: translateY(10px);
+}
+
+body .podium-card.bronze .award-podium-medal .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+/* 冠军头顶的像素小皇冠（替换旧样式里的 Emoji） */
+body .podium-card.gold::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 34px;
+  height: 12px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(var(--px-gold), var(--px-gold)) 0 6px / 6px 6px no-repeat,
+    linear-gradient(var(--px-gold), var(--px-gold)) 28px 6px / 6px 6px no-repeat,
+    linear-gradient(var(--px-gold), var(--px-gold)) 5px 3px / 24px 3px no-repeat,
+    linear-gradient(var(--px-gold-deep), var(--px-gold-deep)) 0 9px / 34px 3px no-repeat;
+  filter: drop-shadow(2px 2px 0 #05090d);
+}
+
+/* ---- 折叠卡片：冠军走势 / 亚军季军 ---- */
+body .award-expand {
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #16232d;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45));
+  clip-path: var(--px-cut-sm);
+  overflow: hidden;
+}
+
+body .award-expand > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-weight: 700;
+  color: var(--px-cream);
+  background: #1b2b36;
+  border-left: 5px solid var(--px-gold-deep);
+}
+
+body .award-expand[open] > summary {
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+body .champion-journey > summary {
+  border-left-color: var(--px-gold);
+}
+
+body .award-expand-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .award-expand > summary .tie-caret {
+  margin-left: auto;
+  color: var(--px-gold);
+}
+
+body .award-expand-body {
+  padding: 0 16px 14px;
+}
+
+body .champion-journey .award-expand-title {
+  font-size: 14px;
+}
+
+body .runner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+body .runner-card {
+  border-left: 5px solid var(--px-line);
+}
+
+body .runner-card.silver {
+  border-left-color: #8d9aa6;
+}
+
+body .runner-card.bronze {
+  border-left-color: #8e5c35;
+}
+
+body .runner-card > summary {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+body .runner-medal {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  line-height: 1;
+}
+
+body .runner-card.silver .runner-medal .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .runner-card.bronze .runner-medal .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+body .runner-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .runner-rank-tag {
+  flex: none;
+  padding: 1px 7px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  color: var(--px-muted);
+  font-size: 10px;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .runner-points {
+  margin-left: auto;
+  font-family: var(--px-font-cn);
+  font-size: 12px;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .runner-card > summary .tie-caret {
+  margin-left: 4px;
+  color: var(--px-gold);
+}
+
+body .runner-line {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--px-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body .runner-blurb {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--px-cream);
+}
+
+body .runner-scorer {
+  margin: 0;
+  font-size: 12px;
+  color: var(--px-muted);
+}
+
+body .runner-scorer span:last-child {
+  color: var(--px-gold);
+}
+
+/* ---- 三个奖项面板 ---- */
+body .award-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+/* 未结束赛季的锁定面板 */
+body .awards-locked {
+  background:
+    repeating-linear-gradient(45deg, rgba(242, 206, 118, 0.05) 0 4px, transparent 4px 8px),
+    linear-gradient(180deg, #1b2b36, #101b24);
+}
+
+body .awards-locked > h2 {
+  color: var(--px-gold);
+}
+
+/* =========================================================================
+   PART 2 — 荣誉陈列室 ARCHIVE / TROPHY ROOM
+   ========================================================================= */
+
+body .archive-shell {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 56px;
+}
+
+body .archive-shell .brand-logo {
+  padding: 0;
+  border-radius: 0;
+}
+
+body .archive-shell .brand-logo .px-icon {
+  width: 24px;
+  height: 24px;
+}
+
+body .archive-panel {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 3px solid var(--px-line-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #1b2b36, #101b24);
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+  clip-path: var(--px-cut);
+}
+
+body .archive-panel > * {
+  margin: 0;
+}
+
+/* 每个展厅的柜沿：归档柜 / 教练柜 / 纪录柜各有一条像素灯带 */
+body .archive-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  border-bottom: 2px solid var(--px-line-dark);
+  background: repeating-linear-gradient(90deg,
+    var(--px-gold) 0 12px, var(--px-gold-deep) 12px 24px);
+}
+
+body .archive-seasons::before {
+  background: repeating-linear-gradient(90deg,
+    var(--px-gold) 0 12px, var(--px-gold-deep) 12px 24px);
+}
+
+body .archive-coaches::before {
+  background: repeating-linear-gradient(90deg,
+    var(--px-pitch-light) 0 12px, var(--px-pitch-dark) 12px 24px);
+}
+
+body .archive-facts::before {
+  background: repeating-linear-gradient(90deg,
+    var(--px-blue) 0 12px, #3c647c 12px 24px);
+}
+
+body .archive-panel .panel-head {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+body .archive-panel .panel-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--px-cream);
+}
+
+body .archive-current {
+  border-left: 6px solid var(--px-gold);
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.06) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #202a24, #101b24);
+}
+
+body .archive-current .muted {
+  font-size: 12px;
+}
+
+body .archive-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---- 赛季卡 = 录像带 / 奖杯柜 ---- */
+body .season-list {
+  display: grid;
+  gap: 12px;
+}
+
+body .season-card {
+  position: relative;
+  padding: 12px 14px 12px 18px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 8px),
+    #16232d;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+  filter: none;
+  clip-path: var(--px-cut-sm);
+}
+
+/* 左侧录像带书脊 */
+body .season-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-right: 2px solid var(--px-line-dark);
+  background: repeating-linear-gradient(0deg,
+    var(--px-gold) 0 6px, var(--px-gold-deep) 6px 12px);
+}
+
+body .season-card[open] {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 8px),
+    #18262f;
+}
+
+body .season-card[open]::before {
+  background: repeating-linear-gradient(0deg,
+    var(--px-green) 0 6px, var(--px-green-deep) 6px 12px);
+}
+
+body .season-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-right: 24px;
+}
+
+body .season-summary::after {
+  content: "▾";
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  color: var(--px-gold);
+  font-size: 12px;
+  line-height: 1;
+}
+
+body .season-summary-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+body .season-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body .season-tape-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid var(--px-line-dark);
+  background: #0c161d;
+  color: var(--px-gold);
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .season-ordinal {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--px-cream);
+}
+
+body .season-summary:hover .season-ordinal {
+  color: var(--px-gold);
+}
+
+body .season-label {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--px-muted);
+}
+
+body .season-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--px-gold);
+}
+
+body .season-champ-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .season-champ .team-crest {
+  --s: 20px;
+}
+
+body .season-champ.is-pending {
+  font-weight: 400;
+  color: var(--px-muted);
+}
+
+body .season-summary-side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+
+body .season-badge {
+  padding: 1px 7px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  font-size: 10px;
+  line-height: 1.6;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .season-badge.finished {
+  color: #0b1a0e;
+  background: var(--px-green);
+}
+
+body .season-badge.ongoing {
+  color: var(--px-ink);
+  background: var(--px-gold);
+}
+
+body .season-progress {
+  font-size: 11px;
+  color: var(--px-muted);
+}
+
+body .season-detail {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--px-line-dark);
+}
+
+body .season-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body .season-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  font-size: 11.5px;
+  color: var(--px-cream);
+  clip-path: var(--px-cut-sm);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .season-chip-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--px-gold);
+  font-size: 0;
+}
+
+body .season-chip .team-crest {
+  --s: 18px;
+}
+
+body .arc-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 2px;
+}
+
+body .arc-meta-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+body .arc-meta-k {
+  font-size: 11px;
+  color: var(--px-muted);
+}
+
+body .arc-meta-v {
+  font-family: var(--px-font-en);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 700;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .season-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 过往赛季：整张积分榜的奖杯柜抽屉 */
+body .season-standings {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--px-line-dark);
+}
+
+body .season-standings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body .season-standings-head .coach-block-title {
+  color: var(--px-gold);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+body .season-table {
+  min-width: 560px;
+  font-size: 12px;
+}
+
+body .season-table th {
+  padding: 6px 7px;
+  color: var(--px-gold);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  border-bottom: 2px solid var(--px-line-dark);
+}
+
+body .season-table td {
+  padding: 5px 7px;
+  color: var(--px-cream);
+  text-align: center;
+  vertical-align: middle;
+}
+
+body .season-table .cell-rank,
+body .season-table .cell-team,
+body .season-table .cell-coach {
+  text-align: left;
+}
+
+body .season-table .cell-coach {
+  max-width: 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .season-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+body .season-table tr.is-champ {
+  background: linear-gradient(90deg, rgba(242, 206, 118, 0.16), rgba(242, 206, 118, 0.02) 70%);
+  box-shadow: inset 4px 0 0 var(--px-gold);
+}
+
+body .season-table tr.is-champ td {
+  border-bottom-color: rgba(242, 206, 118, 0.3);
+}
+
+body .season-table .cell-gd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body .season-table .points-chip {
+  font-size: 10px;
+}
+
+body .season-table .rank-num {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+}
+
+body .arc-rank-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--px-gold);
+}
+
+body .arc-rank-medal.is-2 {
+  color: #c9d2d8;
+}
+
+body .arc-rank-medal.is-2 .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .arc-rank-medal.is-3 {
+  color: #c98a5b;
+}
+
+body .arc-rank-medal.is-3 .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+/* ---- 教练卡 = 经理档案夹 ---- */
+body .coach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+body .coach-card {
+  position: relative;
+  padding: 14px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 8px),
+    #16232d;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45));
+  clip-path: var(--px-cut);
+}
+
+body .coach-card[open] {
+  background:
+    repeating-linear-gradient(90deg, rgba(50, 115, 77, 0.10) 0 2px, transparent 2px 8px),
+    #16232d;
+}
+
+body .coach-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-right: 24px;
+}
+
+body .coach-portrait {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  flex: 0 0 58px;
+  padding: 6px 6px 4px;
+  border: 2px solid var(--px-line-dark);
+  background: #0c161d;
+  box-shadow: inset 0 0 0 2px var(--px-line-soft);
+}
+
+body .coach-portrait-frame {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--px-line-soft);
+  background: linear-gradient(180deg, #1e3040, #131f29);
+  color: var(--px-gold);
+}
+
+body .coach-portrait-label {
+  font-size: 7px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: var(--px-gold-deep);
+}
+
+body .coach-summary-main {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+body .coach-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+body .coach-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .coach-head:hover .coach-name {
+  color: var(--px-gold);
+}
+
+body .coach-head::after {
+  color: var(--px-gold);
+}
+
+body .coach-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11px;
+}
+
+body .coach-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  color: var(--px-cream);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+body .coach-badge-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .coach-badge.is-title {
+  background: var(--px-gold);
+  color: var(--px-ink);
+  border-color: var(--px-line-dark);
+}
+
+body .coach-badge.is-title .coach-badge-icon {
+  color: #8a6104;
+}
+
+body .coach-badge.is-title .coach-badge-icon .px-icon {
+  filter: brightness(0.7) saturate(1.4);
+}
+
+body .coach-badge.is-silver .coach-badge-icon .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .coach-badge.is-bronze .coach-badge-icon .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+body .coach-badge-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body .coach-record {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--px-muted);
+}
+
+/* 胜平负条：三段像素色块 */
+body .arc-wdl {
+  display: flex;
+  height: 22px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  overflow: hidden;
+  background: #0e1a22;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .arc-wdl-seg {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--px-ink);
+  background-image: repeating-linear-gradient(90deg,
+    rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 6px);
+}
+
+body .arc-wdl-seg.win {
+  background-color: var(--px-green);
+}
+
+body .arc-wdl-seg.draw {
+  background-color: var(--px-gold);
+}
+
+body .arc-wdl-seg.loss {
+  background-color: var(--px-red);
+  color: #1a0b0b;
+}
+
+body .arc-wdl-num {
+  font-variant-numeric: tabular-nums;
+}
+
+body .coach-body {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px solid var(--px-line-dark);
+}
+
+/* 教练统计：四块像素仪表 */
+body .arc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+body .arc-tile,
+body .coach-card .arc-tile {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #0e1a22;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft), 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .arc-tile-value,
+body .coach-card .arc-tile-value {
+  font-family: var(--px-font-en);
+  font-size: 13px;
+  line-height: 1.8;
+  font-weight: 700;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .arc-tile-label,
+body .coach-card .arc-tile-label {
+  font-size: 10px;
+  color: var(--px-muted);
+}
+
+body .arc-tile-hint {
+  font-size: 10px;
+}
+
+body .coach-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11px;
+  color: var(--px-muted);
+}
+
+body .coach-meta span {
+  color: var(--px-cream);
+}
+
+body .coach-meta .muted {
+  color: var(--px-muted);
+}
+
+body .coach-drought {
+  color: var(--px-gold);
+  font-weight: 700;
+}
+
+body .coach-block {
+  display: grid;
+  gap: 8px;
+}
+
+body .coach-block-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--px-gold);
+}
+
+body .coach-block-title::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  background: var(--px-gold);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* 荣誉墙 */
+body .arc-honors {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid var(--px-gold-dark);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(242, 206, 118, 0.045) 0 24px, transparent 24px 25px),
+    #0f1a21;
+  box-shadow: inset 0 0 0 2px rgba(242, 206, 118, 0.10);
+  clip-path: var(--px-cut-sm);
+}
+
+body .arc-honors-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body .arc-honors-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--px-gold);
+}
+
+body .arc-honors-rate {
+  font-family: var(--px-font-cn);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--px-gold-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+body .honor-titles {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body .honor-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid var(--px-gold-dark);
+  border-left: 6px solid var(--px-gold);
+  border-radius: 0;
+  background: rgba(242, 206, 118, 0.08);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--px-cream);
+}
+
+body .honor-title .team-crest {
+  --s: 20px;
+}
+
+body .honor-cup {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--px-gold);
+}
+
+body .honor-title-season {
+  font-weight: 700;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .honor-sweep {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: var(--px-gold);
+  color: var(--px-ink);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body .honor-none {
+  margin: 0;
+  font-size: 12px;
+}
+
+body .honor-minor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--px-gold-dark);
+  font-size: 11px;
+}
+
+body .honor-minor-item {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+body .honor-minor-icon {
+  display: inline-flex;
+  color: var(--px-gold);
+}
+
+body .honor-minor-icon.is-silver .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .honor-minor-icon.is-bronze .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+body .honor-minor-seasons {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 赛季履历：一行一盘录像带 */
+body .arc-season-log {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body .arc-log-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--px-line-soft);
+  border-left: 4px solid var(--px-line);
+  border-radius: 0;
+  background: #0e1a22;
+  font-size: 12px;
+  color: var(--px-cream);
+}
+
+body .arc-log-row.champ {
+  border-color: var(--px-gold-dark);
+  border-left-color: var(--px-gold);
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 206, 118, 0.07) 0 2px, transparent 2px 8px),
+    #101a21;
+}
+
+body .arc-log-season {
+  min-width: 64px;
+  font-weight: 700;
+  color: var(--px-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+body .arc-log-teams {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+body .arc-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+body .arc-team .team-crest {
+  --s: 18px;
+}
+
+body .arc-team-sep {
+  margin: 0 1px;
+  color: var(--px-muted);
+}
+
+body .arc-log-team {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+body .arc-log-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+body .arc-log-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--px-gold);
+  font-size: 0;
+  line-height: 1;
+}
+
+body .arc-log-pending {
+  color: var(--px-gold);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 冠亚季标签：像素图标 + sr-only Emoji 语义 */
+body .arc-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+body .arc-rank-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+body .arc-rank.is-1 {
+  color: var(--px-gold);
+}
+
+body .arc-rank.is-2 {
+  color: #c9d2d8;
+}
+
+body .arc-rank.is-2 .px-icon {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+}
+
+body .arc-rank.is-3 {
+  color: #c98a5b;
+}
+
+body .arc-rank.is-3 .px-icon {
+  filter: sepia(0.9) saturate(1.8) hue-rotate(-10deg) brightness(0.92);
+}
+
+body .arc-rank-label {
+  font-weight: 700;
+}
+
+/* 执教过的球队：奖杯柜里的抽屉表 */
+body .club-table-wrap {
+  overflow-x: auto;
+  border: 2px solid var(--px-line-dark);
+  background: #0e1a22;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .club-table {
+  min-width: 360px;
+  width: 100%;
+  font-size: 11.5px;
+}
+
+body .club-table .club-col-seasons {
+  min-width: 96px;
+}
+
+body .club-table th,
+body .club-table td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--px-line-soft);
+}
+
+body .club-table th {
+  color: var(--px-gold);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+body .club-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+body .club-table tr.is-champ {
+  background: linear-gradient(90deg, rgba(242, 206, 118, 0.14), transparent 70%);
+  box-shadow: inset 4px 0 0 var(--px-gold);
+}
+
+body .club-table .club-col-count {
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body .club-seasons-text {
+  color: var(--px-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body .club-honors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+body .club-honor {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border: 2px solid var(--px-line-dark);
+  border-radius: 0;
+  background: #16232d;
+  color: var(--px-cream);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+body .club-honor-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--px-gold);
+}
+
+body .club-honor.h-champion {
+  color: var(--px-gold);
+  border-color: var(--px-gold-dark);
+  background: rgba(242, 206, 118, 0.10);
+}
+
+body .club-honor.h-runnerUp {
+  color: #c9d2d8;
+  border-color: #5d6b76;
+}
+
+body .club-honor.h-third {
+  color: #c98a5b;
+  border-color: #6f4a2c;
+}
+
+body .club-honor.h-goldenBoot,
+body .club-honor.h-assistCrown,
+body .club-honor.h-fmvp {
+  color: var(--px-muted);
+}
+
+body .club-honor-none {
+  color: var(--px-muted);
+}
+
+body .coach-rivals {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+}
+
+body .coach-rival-name {
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--px-gold);
+}
+
+body .coach-rival-record {
+  color: var(--px-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body .coach-never {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--px-muted);
+}
+
+/* 世界之最：纪录墙 */
+body .fact-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body .fact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--px-line-dark);
+  border-left: 4px solid var(--px-blue);
+  border-radius: 0;
+  background: #0e1a22;
+  box-shadow: inset 0 0 0 1px var(--px-line-soft);
+}
+
+body .fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--px-line-dark);
+  background: #16232d;
+  color: var(--px-gold);
+  font-size: 0;
+  line-height: 1;
+}
+
+body .fact-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+body .fact-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--px-cream);
+}
+
+body .fact-detail {
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--px-muted);
+}
+
+/* =========================================================================
+   RESPONSIVE — 1440 桌面 / 390 手机
+   ========================================================================= */
+
+@media (min-width: 1080px) {
+  body .archive-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body .fact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  body .award-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  body .awards-hero {
+    gap: 14px;
+    padding: 16px 16px 18px;
+  }
+
+  body .awards-hero-trophy {
+    width: 64px;
+    height: 64px;
+    border-width: 2px;
+  }
+
+  body .awards-hero-trophy .px-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  body .awards-hero-main {
+    flex: 1 1 100%;
+  }
+
+  body .awards-hero-name {
+    font-size: 22px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  body .awards-hero-medal {
+    display: none;
+  }
+
+  body .awards-hero::after {
+    display: none;
+  }
+
+  body .podium {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px 0 0;
+  }
+
+  body .podium-card,
+  body .podium-card.gold,
+  body .podium-card.silver,
+  body .podium-card.bronze {
+    transform: none;
+    padding: 14px 12px 28px;
+  }
+
+  body .podium-card.gold {
+    padding-top: 22px;
+  }
+
+  body .podium-card .team-crest {
+    --s: 40px;
+  }
+
+  body .runner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .award-expand > summary {
+    padding: 10px 12px;
+  }
+
+  body .award-expand-body {
+    padding: 0 12px 12px;
+  }
+
+  body .archive-panel {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  body .archive-panel .panel-head h2 {
+    font-size: 18px;
+  }
+
+  body .coach-card {
+    padding: 12px;
+  }
+
+  body .coach-portrait {
+    flex: 0 0 48px;
+    padding: 4px;
+  }
+
+  body .coach-portrait-frame {
+    width: 34px;
+    height: 34px;
+  }
+
+  body .coach-summary-main {
+    flex: 1 1 180px;
+  }
+
+  body .coach-name {
+    font-size: 17px;
+  }
+
+  body .season-card {
+    padding: 10px 10px 10px 16px;
+  }
+
+  body .season-badge {
+    font-size: 9px;
+  }
+
+  body .honor-sweep {
+    margin-left: 0;
+  }
+
+  body .arc-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body .fact-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 共享 HUD 里的世界徽标仍带旧 18px 圆角（shell.css 未覆盖），这里只做像素兜底。 */
+body .world-strip-logo {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .awards-hero,
+  body .awards-hero::after,
+  body .awards-hero-trophy .px-icon,
+  body .podium-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

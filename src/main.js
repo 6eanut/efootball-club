@@ -4,6 +4,7 @@ import { collectKnownPlayers, computeLeaders, computePlayerDetail, computePlayer
 import { clearState, loadState, parseBackup, renamePlayer, saveState, serializeState, updateMatch } from './store.js';
 import { clear, el } from './ui.js';
 import { fadeIn } from './animate.js';
+import { iconText, pixelIcon } from './pixel.js';
 import { showToast } from './toast.js';
 import { renderSetupView } from './views/setup.js';
 import { renderDashboard } from './views/dashboard.js';
@@ -136,10 +137,9 @@ function pushModal({ ariaLabel, content, className = '' }) {
     el('button', {
       className: 'modal-close',
       type: 'button',
-      text: '✕',
       'aria-label': '关闭',
       onClick: () => closeTop(),
-    }),
+    }, [pixelIcon('close', { size: 12 })]),
   ]);
   modal.append(content());
 
@@ -501,7 +501,7 @@ function worldStrip() {
   const stats = worldStats(world);
   return el('section', { className: 'world-strip' }, [
     el('div', { className: 'world-strip-main' }, [
-      el('span', { className: 'world-strip-logo', text: '📚' }),
+      el('span', { className: 'world-strip-logo', 'aria-hidden': 'true' }, [pixelIcon('book')]),
       el('div', {}, [
         el('h2', { className: 'world-strip-title', text: '足球世界 · 档案' }),
         el('p', {
@@ -551,6 +551,18 @@ function renderSetup() {
       onOpenArchive: openArchive,
     })
   );
+}
+
+function navItem(key, tab, label, icon) {
+  return el('button', {
+    className: `game-nav-item${activeTab === tab ? ' is-active' : ''}`,
+    type: 'button',
+    'aria-current': activeTab === tab ? 'page' : null,
+    onClick: () => {
+      activeTab = key;
+      render();
+    },
+  }, [pixelIcon(icon), el('span', { text: label })]);
 }
 
 function renderLeague() {
@@ -645,11 +657,15 @@ function renderLeague() {
   const played = state.matches.filter((match) => match.isPlayed).length;
   const percent = total > 0 ? Math.round((played / total) * 100) : 0;
 
+  const maxRound = state.matches.reduce((max, match) => Math.max(max, match.round), 0);
+  const upcomingRounds = state.matches.filter((match) => !match.isPlayed).map((match) => match.round);
+  const currentRound = upcomingRounds.length > 0 ? Math.min(...upcomingRounds) : maxRound;
   const progressCard = el('div', { className: 'progress-card' }, [
     el('div', { className: 'progress-info' }, [
+      el('span', { className: 'progress-kicker', text: 'SEASON PROGRESS' }),
       el('span', { className: 'progress-nums' }, [
         el('span', { className: 'done', text: String(played) }),
-        el('span', { className: 'total', text: ` / ${total} 场已完成` }),
+        el('span', { className: 'total', text: ` / ${total} 场 · 第 ${currentRound} 轮` }),
       ]),
     ]),
     el('div', {
@@ -658,6 +674,7 @@ function renderLeague() {
       'aria-valuemin': '0',
       'aria-valuemax': String(total),
       'aria-valuenow': String(played),
+      'aria-label': `赛季进度 ${percent}%`,
     }, [
       el('div', {
         className: seasonFinished ? 'progress-fill done' : 'progress-fill',
@@ -665,7 +682,7 @@ function renderLeague() {
       }),
     ]),
     seasonFinished
-      ? el('span', { className: 'progress-badge finished', text: '🏆 赛季完成' })
+      ? el('span', { className: 'progress-badge finished', text: '赛季完成 · SEASON CLEAR' })
       : null,
   ]);
 
@@ -673,22 +690,44 @@ function renderLeague() {
 
   app.append(
     el('div', { className: 'app-shell' }, [
-      el('div', { className: 'brand-banner' }, [
-        el('div', { className: 'brand-main' }, [
-          el('span', { className: 'brand-logo', text: '⚽' }),
-          el('div', { className: 'brand' }, [
-            el('h1', { text: 'eFootball League' }),
-            el('p', { className: 'brand-sub', text: `${state.config.playerA} 对 ${state.config.playerB} 的俱乐部联赛` }),
+      el('header', { className: 'game-hud' }, [
+        el('div', { className: 'hud-brand' }, [
+          el('div', { className: 'hud-emblem', 'aria-hidden': 'true' }, [pixelIcon('ball', { size: 32 })]),
+          el('div', { className: 'hud-wordmark' }, [
+            el('span', { className: 'hud-title', text: 'eFOOTBALL CLUB' }),
+            el('span', { className: 'hud-sub', text: `${state.config.playerA} vs ${state.config.playerB} · PIXEL LEAGUE` }),
           ]),
         ]),
-        el('div', { className: 'banner-toolbar' }, [
-          el('button', { className: 'button', type: 'button', text: '导出', onClick: exportBackup }),
-          el('button', { className: 'button', type: 'button', text: '导入', onClick: importBackup }),
-          el('button', { className: 'button', type: 'button', text: '重置', onClick: resetLeague }),
+        el('div', { className: 'hud-status' }, [
+          el('span', { className: 'status-dot', 'aria-hidden': 'true' }),
+          el('span', { className: 'status-text', text: seasonFinished ? 'SEASON COMPLETE' : 'MATCHDAY LIVE' }),
+        ]),
+        el('div', { className: 'hud-actions' }, [
+          el('button', { className: 'button', type: 'button', onClick: exportBackup }, [
+            iconText('export', '导出'),
+          ]),
+          el('button', { className: 'button', type: 'button', onClick: importBackup }, [
+            iconText('import', '导入'),
+          ]),
+          el('button', { className: 'button ghost', type: 'button', onClick: resetLeague }, [
+            iconText('reset', '重置'),
+          ]),
+        ]),
+        el('nav', { className: 'game-nav', 'aria-label': '联赛菜单' }, [
+          navItem('dashboard', 'dashboard', '总览', 'menu'),
+          navItem('schedule', 'schedule', '赛程', 'calendar'),
+          navItem('standings', 'standings', '球队榜', 'chart'),
+          navItem('leaders', 'leaders', '球员榜', 'boot'),
+          navItem('news', 'news', '新闻', 'newspaper'),
+          seasonFinished ? navItem('awards', 'awards', '颁奖', 'trophy') : null,
+          el('button', {
+            className: 'game-nav-item' + (showArchive ? ' is-active' : ''),
+            type: 'button',
+            onClick: openArchive,
+          }, [pixelIcon('book'), el('span', { text: '足球世界' })]),
         ]),
       ]),
-      progressCard,
-      worldStrip(),
+      el('div', { className: 'hud-progress-row' }, [progressCard, worldStrip()]),
       content,
     ])
   );
