@@ -1,8 +1,8 @@
 /* =========================================================================
-   Pixel typography refinement.
-   The 11px pixel font is only crisp at integer multiples (22px, 33px) and is
-   hard to read at small sizes, so body copy uses a modern CJK sans while
-   display titles stay pixel. Loaded last so page styles cannot undo it.
+   Pixel typography.
+   Chinese uses the pixel font everywhere. Body copy is 16px (larger than the
+   old 13–14px), titles use 22px/33px for stronger pixel edges, and small
+   labels have a 13px floor. Loaded last so page styles cannot undo it.
    ========================================================================= */
 
 html[data-ui="pixel"] body {
