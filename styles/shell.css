@@ -549,3 +549,7 @@ body .progress-badge.finished {
   padding: 3px 8px;
   font-size: 12px;
 }
+
+body .world-strip-main > div {
+  min-width: 0;
+}

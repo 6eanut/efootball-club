@@ -55,7 +55,7 @@ npm test
 
 
 - 设计契约与组件约定见 [`docs/PIXEL-DESIGN.md`](docs/PIXEL-DESIGN.md)
-- 字体：英文/比分用 Press Start 2P；大标题用 Cubic 11 像素字体（22px/33px 整数倍渲染）；正文、表格与表单用清晰的系统中文字体，以可读性优先
+- 字体：英文/比分用 Press Start 2P；中文全站统一使用 Cubic 11 像素字体（正文 16px，标题 22px/33px，字号整体放大）
   （像素字体为 SIL OFL 1.1，字体文件已自托管在 `assets/fonts/`）
 - 图标：`src/pixel.js` 内的 16×16 像素 SVG，全站不使用 Emoji
 - 主题：`styles/theme.css` + 页面级 `styles/*.css`，旧 `styles.css` 只保留布局底座

@@ -9,7 +9,7 @@
 - 深黑蓝底 `#101820`、卡片 `#1C2C38`、球场绿 `#32734D`、冠军金 `#F2CE76`、米白文字 `#E8E6D9`、次要文字 `#91A3AF`、红 `#D85B58`、绿 `#85C67D`。
 - 2–3px 硬边框、阶梯像素角（`.px-cut` 已有）、无模糊硬投影（`4px 4px 0 rgba(0,0,0,.5)`）。
 - 不出现：大面积圆角、玻璃拟态、现代渐变、Emoji、现代线性图标、柔和阴影。
-- 字体：大标题中文 `Cubic 11`（`--px-font-pixel`，22/33px 整数倍），正文/表格用清晰系统中文字体（`--px-font-read`），英文标题/比分 `Press Start 2P`（`--px-font-en`）。数字用 `.px-en` / `--px-font-en`。
+- 字体：中文全站统一 `Cubic 11`（`--px-font-pixel`），正文 16px、标题 22/33px；英文标题/比分 `Press Start 2P`（`--px-font-en`）。数字用 `.px-en` / `--px-font-en`。
 - 动效：按压位移（已有 `.button:active`）、比分跳动 `px-pop`、奖杯闪光 `px-glint`、逐格淡入 `fade-in`。不要滥用扫描线。
 - 可读性优先：正文 12–14px、行高 1.7+；密集表格允许横向滚动（`.table-wrap` 已有 overflow）。
 
