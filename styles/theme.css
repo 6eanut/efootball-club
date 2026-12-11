@@ -49,8 +49,8 @@
   --shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
 
   /* --- typography --- */
-  /* 中文全站统一使用像素字体；正文字号抬到 16px，标题用 22/33px，
-     并关闭合字/字距调整，尽量保持像素边缘。 */
+  /* 像素字体只用于大标题/比分；正文与表格用清晰的现代中文无衬线字体，
+     避免 11px 网格字体在 13px 等非整数倍尺寸下变糊。 */
   --px-font-pixel: "Cubic 11", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --px-font-read: var(--px-font-pixel);
   --px-font-cn: var(--px-font-pixel);
