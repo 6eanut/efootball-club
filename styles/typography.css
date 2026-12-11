@@ -6,8 +6,8 @@
    ========================================================================= */
 
 html[data-ui="pixel"] body {
-  font-size: 16px;
-  letter-spacing: 0;
+  font-size: 14px;
+  letter-spacing: 0.01em;
 }
 
 /* --- 大标题：22px（2×11px）/ 33px（3×11px），整数倍才清晰 --- */
@@ -64,13 +64,11 @@ html[data-ui="pixel"] .season-label {
 }
 
 html[data-ui="pixel"] th {
-  font-family: var(--px-font-pixel);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 html[data-ui="pixel"] td {
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 13.5px;
 }
 
 /* --- 极小标签抬到可读下限 --- */
@@ -84,10 +82,10 @@ html[data-ui="pixel"] .wire-name,
 html[data-ui="pixel"] .standings-board-label,
 html[data-ui="pixel"] .standings-board-meta,
 html[data-ui="pixel"] .award-winner-index {
-  font-family: var(--px-font-pixel);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-family: var(--px-font-read);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
 html[data-ui="pixel"] .team-crest-mark {
@@ -107,9 +105,9 @@ html[data-ui="pixel"] .mini-vs {
 
 /* 正文中文不再使用 8–9px 的像素标签 */
 html[data-ui="pixel"] .setup-help-foot {
-  font-family: var(--px-font-pixel);
-  font-size: 12px;
-  letter-spacing: 0;
+  font-family: var(--px-font-read);
+  font-size: 10px;
+  letter-spacing: 0.04em;
 }
 
 /* 表格表头与卡片次要文字：再抬一档，避免 10–11px 的中文挤在一起 */
@@ -120,9 +118,9 @@ html[data-ui="pixel"] .schedule-panel th,
 html[data-ui="pixel"] .season-table th,
 html[data-ui="pixel"] .club-table th,
 html[data-ui="pixel"] .report-team-grid th {
-  font-family: var(--px-font-pixel);
-  font-size: 13px;
-  font-weight: 400;
+  font-family: var(--px-font-read);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 html[data-ui="pixel"] .tile-more,
@@ -133,99 +131,11 @@ html[data-ui="pixel"] .mini-unit,
 html[data-ui="pixel"] .mini-fix-vs,
 html[data-ui="pixel"] .venue-tag,
 html[data-ui="pixel"] .owner-tag {
-  font-family: var(--px-font-pixel);
-  font-size: 13px;
-  letter-spacing: 0;
+  font-family: var(--px-font-read);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
 }
 
 html[data-ui="pixel"] .team-crest-mark {
   font-size: max(10px, calc(var(--s) * 0.42));
-}
-
-/* --- 统一像素字体下的最小可读字号 ---
-   不再让局部组件把中文压到 10–12px；像素字体放大到 13–15px 后
-   仍然可读，同时保持页面的游戏感。 */
-html[data-ui="pixel"] .hud-sub,
-html[data-ui="pixel"] .ui-theme-label,
-html[data-ui="pixel"] .progress-nums .total,
-html[data-ui="pixel"] .world-strip-enter,
-html[data-ui="pixel"] .back-button,
-html[data-ui="pixel"] .progress-badge,
-html[data-ui="pixel"] .progress-kicker,
-html[data-ui="pixel"] .status-text,
-html[data-ui="pixel"] .segment,
-html[data-ui="pixel"] .news-cat,
-html[data-ui="pixel"] .news-group-count,
-html[data-ui="pixel"] .news-count,
-html[data-ui="pixel"] .odds-status,
-html[data-ui="pixel"] .player-team,
-html[data-ui="pixel"] .awards-hero-kicker,
-html[data-ui="pixel"] .awards-hero-scorer-label,
-html[data-ui="pixel"] .awards-hero-scorer-name,
-html[data-ui="pixel"] .runner-rank-tag,
-html[data-ui="pixel"] .runner-points,
-html[data-ui="pixel"] .runner-scorer,
-html[data-ui="pixel"] .badge,
-html[data-ui="pixel"] .season-badge,
-html[data-ui="pixel"] .owner-tag,
-html[data-ui="pixel"] .venue-tag,
-html[data-ui="pixel"] .odds-terminal-label {
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-html[data-ui="pixel"] .news-row-detail,
-html[data-ui="pixel"] .news-row-cat,
-html[data-ui="pixel"] .news-card-detail,
-html[data-ui="pixel"] .awards-hero-line,
-html[data-ui="pixel"] .runner-line,
-html[data-ui="pixel"] .runner-blurb,
-html[data-ui="pixel"] .news-masthead-meta,
-html[data-ui="pixel"] .odds-subtitle,
-html[data-ui="pixel"] .arc-meta-item,
-html[data-ui="pixel"] .coach-record {
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-html[data-ui="pixel"] .mini-meta,
-html[data-ui="pixel"] .mini-fix-side .team-name,
-html[data-ui="pixel"] .mini-fix-vs,
-html[data-ui="pixel"] .mini-unit,
-html[data-ui="pixel"] .next-venue,
-html[data-ui="pixel"] .next-kickoff,
-html[data-ui="pixel"] .wire-edition,
-html[data-ui="pixel"] .tile-more,
-html[data-ui="pixel"] .form-pill,
-html[data-ui="pixel"] .result-pill,
-html[data-ui="pixel"] .suspension-pill {
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-html[data-ui="pixel"] .team-crest-mark {
-  font-size: max(11px, calc(var(--s) * 0.44));
-}
-
-/* 新闻报头与少量漏网的小字 */
-html[data-ui="pixel"] .news-head .muted,
-html[data-ui="pixel"] .news-count,
-html[data-ui="pixel"] .news-masthead-kicker span,
-html[data-ui="pixel"] .news-masthead-meta {
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-html[data-ui="pixel"] .news-more .panel-head h3,
-html[data-ui="pixel"] .news-group-head > span:not(.news-group-count) {
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-html[data-ui="pixel"] .leaders-rename-entry,
-html[data-ui="pixel"] .game-nav-item,
-html[data-ui="pixel"] .button,
-html[data-ui="pixel"] .back-button {
-  font-family: var(--px-font-pixel);
-  font-size: 14px;
 }

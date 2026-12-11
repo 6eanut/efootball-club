@@ -52,10 +52,10 @@
   /* 像素字体只用于大标题/比分；正文与表格用清晰的现代中文无衬线字体，
      避免 11px 网格字体在 13px 等非整数倍尺寸下变糊。 */
   --px-font-pixel: "Cubic 11", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --px-font-read: var(--px-font-pixel);
-  --px-font-cn: var(--px-font-pixel);
+  --px-font-read: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, sans-serif;
+  --px-font-cn: var(--px-font-read);
   --px-font-en: "Press Start 2P", "Cubic 11", monospace;
-  --px-font-body: var(--px-font-pixel);
+  --px-font-body: var(--px-font-read);
 
   /* --- geometry --- */
   --px-cut: polygon(
@@ -82,11 +82,9 @@ html {
 
 body {
   font-family: var(--px-font-body);
-  font-size: 16px;
-  line-height: 1.65;
-  letter-spacing: 0;
-  font-kerning: none;
-  font-variant-ligatures: none;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
   color: var(--px-cream);
   background-color: var(--px-bg);
   background-image:
@@ -95,8 +93,8 @@ body {
     repeating-linear-gradient(0deg, rgba(232, 230, 217, 0.022) 0, rgba(232, 230, 217, 0.022) 1px, transparent 1px, transparent 4px),
     repeating-linear-gradient(90deg, rgba(232, 230, 217, 0.018) 0, rgba(232, 230, 217, 0.018) 1px, transparent 1px, transparent 4px);
   background-attachment: fixed;
-  -webkit-font-smoothing: none;
-  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -434,7 +432,7 @@ body th {
 body td {
   border-bottom: 1px solid var(--px-line-soft);
   padding: 8px 10px;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 body tbody tr:nth-child(even) {
