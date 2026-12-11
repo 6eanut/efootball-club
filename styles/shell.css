@@ -550,6 +550,6 @@ body .progress-badge.finished {
   font-size: 12px;
 }
 
-body .world-strip-emoji {
-  display: none;
+body .world-strip-main > div {
+  min-width: 0;
 }
