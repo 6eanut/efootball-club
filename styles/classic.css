@@ -376,8 +376,15 @@ html[data-ui="classic"] .start-button-main .px-icon {
 html[data-ui="classic"] .wire-masthead,
 html[data-ui="classic"] .next-kickoff,
 html[data-ui="classic"] .next-venue-line,
-html[data-ui="classic"] .next-cta {
+html[data-ui="classic"] .tile-next .next-cta {
   display: none;
+}
+
+/* 下一场详情页的「录入比分」是功能按钮，常规模式下必须保留 */
+html[data-ui="classic"] .next-panel .next-cta,
+html[data-ui="classic"] .next-toolbar .next-cta {
+  display: inline-flex;
+  align-items: center;
 }
 
 html[data-ui="classic"] .tile-team {
